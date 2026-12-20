@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shreya Roy portfolio, dashboard version</title>
+<meta name="claude:search" content="A dark, interactive one-page portfolio draft for a sales, B2B marketing and AI automation professional, styled like a marketing analytics dashboard. A sticky left column holds the name and a bar-style section nav; the right side scrolls through animated KPI tiles, a career funnel, a headline A/B test, a quote-time calculator, filterable case studies, skills that highlight projects, education and contact. A soft spotlight follows the cursor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--plane:#141415;--plane2:#1c1c1e;--line:#2a2a2d;--ink:#f0efec;--mute:#9b9a97;--acc:#f2b632;--acc2:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:40px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+#spot{pointer-events:none;position:fixed;inset:0;z-index:0;background:radial-gradient(600px circle at var(--x,50%) var(--y,30%),rgba(242,182,50,.07),transparent 60%)}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:600}
+h1{font-size:clamp(42px,5vw,56px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3vw,36px);margin-bottom:10px}
+h3{font-size:19px;line-height:1.3}
+p{margin:0 0 14px;max-width:66ch}
+.muted{color:var(--mute)}
+.lede{color:var(--mute);margin-bottom:26px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.page{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px)}
+/* left */
+.side{position:sticky;top:0;height:100vh;padding:72px 0 48px;display:flex;flex-direction:column}
+.me{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.me img{width:76px;height:76px;object-fit:cover;object-position:50% 22%;border:2px solid var(--acc)}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:var(--plane);padding:6px 12px}
+.badge i{width:8px;height:8px;border-radius:50%;background:#5fd68a;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,214,138,.7)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.rot{font-size:22px;font-weight:500;margin:14px 0 12px}
+.rot b{color:var(--acc);font-weight:600;display:inline-block;transition:opacity .3s,transform .3s}
+.rot b.out{opacity:0;transform:translateY(8px)}
+.side .muted{max-width:38ch}
+.nav{margin:36px 0 auto;display:grid;gap:4px}
+.nav a{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;padding:6px 0;transition:color .2s}
+.nav a i{display:block;height:10px;width:16px;background:var(--line);transition:width .35s,background .35s}
+.nav a:hover{color:var(--ink)}.nav a:hover i{width:40px;background:var(--mute)}
+.nav a.on{color:var(--ink)}.nav a.on i{width:72px;background:var(--acc)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;transition:border-color .2s,transform .2s,background .2s;background:none;color:var(--ink);font-family:inherit;cursor:pointer}
+.btn:hover{border-color:var(--acc);transform:translateY(-2px)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#111}
+/* right */
+main{padding:72px 0 40px}
+section{padding:0 0 clamp(72px,10vw,120px)}
+.rev{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rev.vis{opacity:1;transform:none}
+/* kpis */
+.dashhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.live{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse2 1.6s infinite}
+@keyframes pulse2{50%{opacity:.3}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.kpi{background:var(--plane);padding:22px;position:relative;overflow:hidden;transition:background .25s}
+.kpi:hover{background:var(--plane2)}
+.kpi b{display:block;font-size:clamp(36px,4vw,48px);font-weight:700;line-height:1}
+.kpi b em{font-style:normal;color:var(--acc)}
+.kpi span{display:block;margin-top:8px;color:var(--mute);font-size:15px}
+.kpi .spark{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:16px}
+.kpi .spark s{flex:1;background:var(--line);height:0;border-radius:2px 2px 0 0;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.kpi .spark s:last-child{background:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+/* experience pipeline */
+.track{position:sticky;top:0;z-index:3;background:var(--bg);padding:14px 0 16px;margin-bottom:10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.track div{font-size:13px;font-weight:600;color:var(--mute);transition:color .3s}
+.track div i{display:block;height:6px;background:var(--line);margin-bottom:8px;transition:background .4s}
+.track div.on{color:var(--ink)}.track div.on i{background:var(--acc)}
+.jobs:hover .job:not(:hover){opacity:.5}
+.job{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 20px;border:1.5px solid transparent;transition:opacity .25s,background .25s,border-color .25s}
+.job:hover{background:var(--plane);border-color:var(--line)}
+.job .when{font-size:14px;color:var(--mute);font-weight:500}
+.stg{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#111;background:var(--acc);padding:2px 8px}
+.job ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--mute)}
+.job li{transition:color .2s}.job:hover li{color:var(--ink)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+/* odometer */
+.odo{display:inline-flex;align-items:baseline}
+.dg{display:inline-block;height:1em;overflow:hidden;line-height:1}
+.dg span{display:flex;flex-direction:column;transition:transform 1.6s cubic-bezier(.2,.9,.25,1)}
+.dg span i{font-style:normal;height:1em;line-height:1}
+.kpi .odo u{text-decoration:none;white-space:pre}
+.kpi .odo{display:inline-flex;margin:0;color:inherit;font-size:inherit}
+.kpi .dg{display:inline-block;margin:0;height:1em;overflow:hidden;color:inherit;font-size:inherit}
+.kpi .dg span{display:flex;flex-direction:column;margin:0;color:inherit;font-size:inherit}
+/* lab */
+.lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box{background:var(--plane);border:1.5px solid var(--line);padding:22px}
+.box h3{margin-bottom:6px}
+.ab{display:grid;gap:10px;margin-top:14px}
+.ab button{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;border:1.5px solid var(--line);font-weight:600;line-height:1.35;transition:.2s;display:flex;gap:12px}
+.ab button span{color:var(--acc);font-weight:700}
+.ab button:hover{border-color:var(--acc)}
+.ab button.pick{background:var(--acc);color:#111;border-color:var(--acc)}
+.ab button.pick span{color:#111}
+.ab button:focus-visible{outline:3px solid var(--acc)}
+.res{margin-top:12px;font-size:15px;min-height:3em}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:18px;background:var(--bg)}
+.bar .fl{height:100%;background:var(--mute);border-radius:0 4px 4px 0;transition:width .4s}
+.bar.after .fl{background:var(--acc)}
+.bar b{text-align:right}
+.saved{font-size:30px;font-weight:700;margin-top:14px}
+.saved em{font-style:normal;color:var(--acc)}
+/* work */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filters button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:none;color:var(--mute);cursor:pointer;transition:.2s}
+.filters button:hover{color:var(--ink)}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;gap:10px}
+.cards:hover .card:not(:hover){opacity:.5}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding:20px;border:1.5px solid transparent;transition:opacity .25s,background .25s,border-color .25s}
+.card:hover,.card:focus-visible{background:var(--plane);border-color:var(--line)}
+.card:focus-visible{outline:3px solid var(--acc)}
+.card .num{font-size:28px;font-weight:700;color:var(--acc);line-height:1.1}
+.card h3 span{display:inline-block;transition:transform .25s;color:var(--acc)}
+.card:hover h3 span{transform:translate(4px,-4px)}
+.card.hide{display:none}
+.card.lit{border-color:var(--acc);background:var(--plane)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:13px;font-weight:600;color:var(--acc2);background:rgba(242,182,50,.1);padding:3px 10px}
+dialog{border:0;padding:0;max-width:620px;width:calc(100% - 32px);background:var(--plane);color:var(--ink);border-top:4px solid var(--acc)}
+dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+dialog[open]{animation:in .3s ease}
+.dlg{padding:clamp(22px,4vw,36px)}
+.dlg .row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.dlg .row b{color:var(--acc)}
+.x{float:right;width:44px;height:44px;border:0;background:var(--plane2);color:var(--ink);font-size:22px;cursor:pointer}
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer;transition:.2s}
+.chips button:hover,.chips button.on{background:var(--acc);border-color:var(--acc);color:#111}
+/* lists */
+.list{display:grid;gap:2px;background:var(--line);border:2px solid var(--line)}
+.list div{background:var(--plane);display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:14px 18px;transition:background .2s}
+.list div:hover{background:var(--plane2)}
+.list b{color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.contact{background:var(--acc);color:#111;padding:clamp(28px,5vw,48px)}
+.contact h2{font-size:clamp(34px,4.5vw,52px)}
+.contact .btn{border-color:#111;color:#111}
+.contact .btn.main{background:#111;color:var(--acc)}
+.contact p{color:#2a2200}
+footer{font-size:14px;color:var(--mute);padding-top:28px}
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;padding:40px 0 0}.nav{display:none}main{padding-top:24px}}
+@media(max-width:620px){.job{grid-template-columns:minmax(0,1fr);gap:4px}.track div{font-size:11px}.lab,.skills,.two{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rev{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="spot"></div>
+<div class="page">
+<aside class="side">
+  <div class="me"><span class="badge"><i></i>Open to new roles</span></div>
+  <h1>Shreya Roy</h1>
+  <p class="rot">Enterprise tech <b id="word">sales</b></p>
+  <p class="muted" id="intro"></p>
+  <nav class="nav" aria-label="Sections">
+    <a href="#dashboard"><i></i>Dashboard</a><a href="#funnel"><i></i>Experience</a><a href="#lab"><i></i>Try it</a><a href="#work"><i></i>Selected work</a><a href="#skills"><i></i>Skills</a><a href="#contact"><i></i>Contact</a>
+  </nav>
+  <div class="links"><a class="btn main" href="Shreya_Roy_Resume.pdf" target="_blank" rel="noopener">Resume</a><a class="btn" id="li" href="#">LinkedIn</a><a class="btn" id="mail" href="#">Email</a></div>
+</aside>
+
+<main>
+<section id="dashboard">
+  <div class="dashhead rev"><h2>Career dashboard</h2><span class="live"><i></i>Lummus Digital, Apr 2025 to now</span></div>
+  <p class="lede rev">The numbers I'd show you in a pipeline review.</p>
+  <div class="kpis rev" id="kpis"></div>
+  <p class="note">Bars are decorative, not plotted data.</p>
+  <div class="rev" style="margin-top:36px"><h3 style="margin-bottom:10px">About me</h3><div id="about" class="muted"></div></div>
+</section>
+
+<section id="funnel">
+  <h2 class="rev">Experience</h2>
+  <p class="lede rev">Like a deal moving through a pipeline, each role moved me one stage closer to the buyer.</p>
+  <div class="track" id="track" aria-hidden="true"></div>
+  <p class="note" style="margin:-6px 0 14px">The bar shows how far along the pipeline the role you are reading sits.</p>
+  <div class="jobs" id="jobs"></div>
+</section>
+
+<section id="lab">
+  <h2 class="rev">Try it</h2>
+  <p class="lede rev">Two small things I do every day, made clickable.</p>
+  <div class="lab">
+    <div class="box rev">
+      <h3>A/B test my headline</h3>
+      <p class="muted" style="font-size:15px">Which one would make you click?</p>
+      <div class="ab" id="ab">
+        <button data-v="a"><span>A</span>I build proposals that win enterprise AI deals</button>
+        <button data-v="b"><span>B</span>I automate the busywork so sales can sell</button>
+      </div>
+      <p class="res" id="abres" aria-live="polite"></p>
+    </div>
+    <div class="box rev">
+      <h3>Quote time saved</h3>
+      <p class="muted" style="font-size:15px">My Quote Calculator cut each quote from 3 days to 1. Drag to pick how many proposals.</p>
+      <label for="n" style="font-weight:600;font-size:15px">Proposals: <span id="nv">10</span></label>
+      <input type="range" id="n" min="1" max="30" value="10">
+      <div class="bars" id="qbars"></div>
+      <div class="saved" id="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <h2 class="rev">Selected work</h2>
+  <p class="lede rev">Click any project for the full story.</p>
+  <div class="filters rev" id="filters"></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="skills">
+  <h2 class="rev">Skills</h2>
+  <p class="lede rev">Pick a skill to highlight the projects that use it.</p>
+  <div class="skills" id="skillset"></div>
+</section>
+
+<section id="education">
+  <div class="two">
+    <div class="rev"><h2 style="margin-bottom:18px">Education</h2><div class="list" id="edu"></div></div>
+    <div class="rev"><h2 style="margin-bottom:18px">Leadership</h2><div class="list" id="lead"></div></div>
+  </div>
+</section>
+
+<section id="contact" style="padding-bottom:40px">
+  <div class="contact rev">
+    <h2>Let's talk.</h2>
+    <p>Hiring for sales, business development, B2B marketing or AI-driven growth? I'd love to hear about it.</p>
+    <div class="links"><a class="btn main" id="mail2" href="#">Email me</a><a class="btn" id="li2" href="#">LinkedIn</a><a class="btn" href="Shreya_Roy_Resume.pdf" download>Download resume</a></div>
+    <p style="margin:16px 0 0" id="mailtxt"></p>
+  </div>
+  <footer>© 2026 Shreya Roy · Draft for review, not yet live</footer>
+</section>
+</main>
+</div>
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+
+<script src="data.js"></script>
+<script>
+{
+const S=window.SITE,$=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("intro").textContent=S.intro;
+$("about").innerHTML=S.about.map(p=>`<p>${p}</p>`).join("");
+["li","li2"].forEach(i=>$(i).href=S.linkedin);["mail","mail2"].forEach(i=>$(i).href="mailto:"+S.email);$("mailtxt").textContent=S.email+" · Dallas, TX";
+
+// spotlight
+if(!reduce)addEventListener("pointermove",e=>{document.body.style.setProperty("--x",e.clientX+"px");document.body.style.setProperty("--y",e.clientY+"px")},{passive:true});
+
+// rotating word
+let wi=0;const w=$("word");
+if(!reduce)setInterval(()=>{w.classList.add("out");setTimeout(()=>{wi=(wi+1)%S.roles.length;w.textContent=S.roles[wi];w.classList.remove("out")},300)},2400);
+
+// KPIs
+const shapes=[[9,8,7,8,6,5,3],[3,4,4,5,6,7,9],[2,3,4,4,5,6,8],[3,4,5,6,7,8,9]];
+const odo=n=>String(n).split("").map(d=>`<span class="dg"><span data-d="${d}">${"0123456789".split("").map(x=>`<i>${x}</i>`).join("")}</span></span>`).join("");
+$("kpis").innerHTML=S.stats.map((s,i)=>`<div class="kpi"><b aria-label="${s.pre}${s.v}${s.suf}"><span class="odo"><u>${s.pre}</u>${odo(s.v)}<u>${s.suf}</u></span></b><span>${s.l}</span><div class="spark" aria-hidden="true">${shapes[i].map(h=>`<s data-h="${h*10}"></s>`).join("")}</div></div>`).join("");
+function count(el){const v=+el.dataset.v,pre=el.dataset.pre,suf=el.dataset.suf;if(reduce){el.textContent=pre+v+suf;return}let t0=null;const step=t=>{t0??=t;const p=Math.min((t-t0)/1300,1);el.textContent=pre+Math.round(v*(1-(1-p)**3))+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// funnel
+const stg=["Sell","Build","Optimize","Analyze","Research"];
+$("track").innerHTML=[...stg].reverse().map(s=>`<div><i></i>${s}</div>`).join("");
+$("jobs").innerHTML=S.jobs.map((j,i)=>`<article class="job rev" data-k="${4-i}"><div><div class="when">${j.when}</div><span class="stg">${stg[i]}</span></div><div><h3>${j.t} · ${j.c}</h3><div class="muted" style="font-size:15px">${j.o}</div><ul>${j.b.map(x=>`<li>${x}</li>`).join("")}</ul></div></article>`).join("");
+const jobEls=[...document.querySelectorAll(".job")],trk=[...$("track").children];
+function stageScroll(){const mid=innerHeight*.55;let k=-1;jobEls.forEach(j=>{if(j.getBoundingClientRect().top<mid)k=+j.dataset.k});
+  trk.forEach((t,i)=>{t.classList.toggle("on",i<=k);t.style.fontWeight=i===k?"800":""})}
+addEventListener("scroll",stageScroll,{passive:true});stageScroll();
+
+// A/B test
+const abText={a:"You picked A, the closer. That's the proposals side: 3+ priced proposals on won bids and 5 of 5 abstracts accepted.",b:"You picked B, the builder. That's the automation side: a Claude proposal workflow and a calculator that cut quotes from 3 days to 1."};
+$("ab").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$("ab").children].forEach(x=>x.classList.toggle("pick",x===b));$("abres").textContent=abText[b.dataset.v]+" Good news: you get both."});
+
+// quote calculator
+function quote(){const n=+$("n").value,before=n*3,after=n,max=90;$("nv").textContent=n;
+  $("qbars").innerHTML=`<div class="bar" title="Before: ${before} days"><span>Before</span><div class="tr"><div class="fl" style="width:${before/max*100}%"></div></div><b>${before} days</b></div><div class="bar after" title="After: ${after} days"><span>After</span><div class="tr"><div class="fl" style="width:${after/max*100}%"></div></div><b>${after} days</b></div>`;
+  $("saved").innerHTML=`<em>${before-after}</em> working days saved`}
+$("n").addEventListener("input",quote);quote();
+
+// work
+$("filters").innerHTML=S.cats.map(([k,l],i)=>`<button data-k="${k}" class="${i?"":"on"}">${l}</button>`).join("");
+$("cards").innerHTML=S.work.map((c,i)=>`<button class="card" data-i="${i}" data-k="${c.k}" data-g="${c.g.join("|").toLowerCase()}|${c.k}"><span class="num">${c.n}</span><span><h3>${c.t} <span>↗</span></h3><span class="muted">${c.d}</span><span class="tags">${c.g.map(x=>`<span>${x}</span>`).join("")}</span></span></button>`).join("");
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$("filters").children].forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".card").forEach(c=>c.classList.toggle("hide",b.dataset.k!=="all"&&c.dataset.k!==b.dataset.k))});
+$("cards").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;const w=S.work[+c.dataset.i];
+  $("dlgc").innerHTML=`<button class="x" id="x" aria-label="Close">×</button><span style="font-size:38px;font-weight:700;color:var(--acc)">${w.n}</span><h2 style="margin:8px 0 18px">${w.t}</h2><div class="row"><b>Challenge</b><span>${w.p}</span></div><div class="row"><b>What I did</b><span>${w.a}</span></div><div class="row"><b>Result</b><span>${w.r}</span></div>${w.l?`<p style="margin-top:16px"><a class="btn main" href="${w.l}">Read the paper on IEEE Xplore</a></p>`:""}`;
+  $("dlg").showModal();$("x").addEventListener("click",()=>$("dlg").close())});
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+
+// skills -> projects
+const map={"ai agents":"ai","agentic workflows":"ai","prompt engineering":"ai","workflow automation":"ai","python":"python","excel automation":"excel","advanced excel":"excel","proposals":"proposals","pricing":"pricing","pricing analysis":"pricing","b2b & product marketing":"b2b","linkedin":"linkedin","video":"video","event marketing":"events","clustering":"clustering","regression":"analytics","kpi reporting":"analytics","go-to-market":"go-to-market","market research":"strategy","positioning":"strategy","claude":"claude"};
+$("skillset").innerHTML=S.skills.map(([h,l])=>`<div class="box rev"><h3>${h}</h3><div class="chips">${l.map(x=>`<button data-s="${x.toLowerCase()}">${x}</button>`).join("")}</div></div>`).join("");
+let cur=null;
+$("skillset").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s,on=cur!==s;cur=on?s:null;
+  document.querySelectorAll(".chips button").forEach(x=>x.classList.toggle("on",on&&x===b));
+  [...$("filters").children].forEach((x,i)=>x.classList.toggle("on",i===0));
+  const key=map[s]||s;let hit=0;document.querySelectorAll(".card").forEach(c=>{c.classList.remove("hide");const m=on&&c.dataset.g.includes(key);c.classList.toggle("lit",m);if(m)hit++});
+  if(on&&hit)$("work").scrollIntoView({behavior:reduce?"auto":"smooth"})});
+
+// edu / lead
+$("edu").innerHTML=S.edu.map(e=>`<div><b>${e[2]}</b><span><strong>${e[0]}</strong><br><span class="muted">${e[1]}</span></span></div>`).join("");
+$("lead").innerHTML=S.lead.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join("");
+
+// reveal, counters, sparks
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add("vis");
+  t.querySelectorAll(".dg span").forEach((d,i)=>setTimeout(()=>d.style.transform=`translateY(-${d.dataset.d}em)`,reduce?0:200+i*180));t.querySelectorAll("s[data-h]").forEach((s,i)=>setTimeout(()=>s.style.height=s.dataset.h+"%",reduce?0:i*60));io.unobserve(t)}),{threshold:.15});
+document.querySelectorAll(".rev").forEach(el=>io.observe(el));
+
+// active nav
+const links=[...document.querySelectorAll(".nav a")];
+const secs=["dashboard","funnel","lab","work","skills","contact"].map($);
+function navScroll(){let cur=secs[0];secs.forEach(x=>{if(x.getBoundingClientRect().top<innerHeight*.35)cur=x});links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur.id))}
+addEventListener("scroll",navScroll,{passive:true});navScroll();
+}
+</script>
+</body>
+</html>
