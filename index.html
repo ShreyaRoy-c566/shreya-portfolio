@@ -84,14 +84,18 @@ nav{display:flex;gap:30px}
 .step dl{margin-top:24px;display:grid;gap:14px;max-width:48ch}
 .step dt{color:var(--say);font-size:16px}
 .step .use{margin-top:20px;font-size:16px;color:var(--mute)}
-.demo{margin-top:22px;font:17px/1 "Hedvig Letters Sans",system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:4px;background:var(--hot);color:var(--on);cursor:pointer;box-shadow:0 0 0 1.5px var(--ring)}
-.demo:hover{background:var(--ink);color:var(--base)}
+.tries{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.step .fine{margin-top:12px;font-size:16px;color:var(--mute);max-width:48ch}
+.demo{display:inline-flex;align-items:center;text-decoration:none;font:17px/1 "Hedvig Letters Sans",system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:4px;background:var(--hot);color:var(--on);cursor:pointer;box-shadow:0 0 0 1.5px var(--ring)}
+.demo.code{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.demo:hover,.demo.code:hover{background:var(--ink);color:var(--base)}
 #show{border:0;padding:0;width:calc(100vw - 24px);max-width:1400px;height:calc(100svh - 24px);max-height:none;background:#0b1120;border-radius:6px;overflow:hidden}
 #show::backdrop{background:rgba(10,11,9,.8)}
 #show>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--base);color:var(--ink);border-bottom:1px solid var(--line)}
 #show h2{font-size:20px;margin-right:auto}
 #show a,#show button{font:16px/1 "Hedvig Letters Sans",system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid var(--ink);border-radius:4px;background:none;color:var(--ink);cursor:pointer;text-decoration:none}
-#show iframe{display:block;width:100%;height:calc(100% - 65px);border:0;background:#0b1120}
+#show[open]{display:flex;flex-direction:column}
+#show iframe{display:block;width:100%;flex:1 1 0;border:0;background:#0b1120}
 
 .slide{overflow:clip;padding-block:clamp(16px,2.5vw,36px)}
 .slide p{font-size:clamp(64px,11vw,160px);line-height:1.1;letter-spacing:-.04em;white-space:nowrap;width:max-content;color:var(--slide);display:flex;animation:roll 64s linear infinite}
@@ -217,9 +221,10 @@ html{scroll-padding-top:16px}
 {
 /* Links shown at the bottom. An empty one is left off the page until it is filled in. */
 const LINKS=[["Email","mailto:shreya.roy@email.ucr.edu"],["LinkedIn","https://www.linkedin.com/in/shreyaroy2001"],["GitHub","https://github.com/ShreyaRoy-c566"],["Resume","Shreya_Roy_Resume.pdf"]];
+/* git: a link to the code. An empty one shows no GitHub button. */
 const cases=[
  {r:"ma pa",n:"6 rivals",t:"Weekly competitor pricing intel",d:"AspenTech, Honeywell, AVEVA and more, condensed every week.",p:"Sales needed a steady read on competitor launches, pricing and financials, and it lived in scattered reports.",a:"Set up a weekly routine where Claude condenses launches and financials on 6 rivals into short briefs.",o:"Positioning matrices and go-to-market frameworks the team could act on.",g:["Competitive analysis","Claude","Pricing"]},
- {r:"ba pa",n:"3 to 1 days",t:"Quote Calculator",d:"Standardized pricing across 10+ proposals.",p:"Building a quote took about three days and pricing logic varied by person.",a:"Built a Claude-assisted calculator in Excel and Python that standardizes the pricing logic.",o:"Quote time dropped from 3 days to 1 across 10+ proposals.",g:["Pricing","Python","Excel"]},
+ {r:"ba pa",n:"3 to 1 days",t:"Quote Calculator: from 3 days to 1",d:"One set of pricing rules across 10+ proposals.",p:"Pricing lived in one big Excel sheet. Three or four people adjusted it by hand, each with their own idea of a safe margin.",demo:"work/quote-calculator/",btn:"Try the prototype",git:"",note:"The prototype runs on made-up numbers. No real clients, prices or company rates.",a:"Built a Claude-assisted calculator in Excel and Python that prices every request by the same rules, from billing rates and travel to competitor prices.",o:"Same rules for every quote, and 3 days of pricing done in 1, across 10+ proposals.",g:["Pricing","Python","Excel"]},
  {r:"ma mc",n:"↑ 16.1%",t:"LinkedIn and content engine",d:"Owned the page, newsletter and video, from script to edit.",p:"The company page needed steadier reach with technical buyers.",a:"Owned the LinkedIn page, internal newsletter and video, plus 17+ brochures and sales decks as gated downloads.",o:"Search appearances up 12% in one month, impressions up 16.1%, followers up 6%, website traffic and downloads up 6.2%.",g:["B2B marketing","Analytics","Video"]},
  {r:"ma ba",n:"5 segments",t:"Customer segmentation",d:"Clustering to target promotions.",p:"Promotions weren't reaching the customers most likely to respond.",a:"Modeled purchase data with K-Means clustering and regression.",o:"Found 5 segments and their buying drivers, with segment-specific campaigns to lift retention.",g:["Clustering","Regression","Python"]},
  {r:"pa ma",n:"Low to #2",t:"Nimbus: from last place to second",d:"A Markstrat turnaround, from lowest market share to second highest.",p:"A 7-period Markstrat market simulation, running the firm Nimbus from the lowest market share.",demo:"work/markstrat/",a:"Used market research data to set budgets, R&D, pricing and positioning each period.",o:"Finished with the second-highest market share.",g:["Product strategy","Go-to-market"]},
@@ -262,7 +267,7 @@ const still=matchMedia("(prefers-reduced-motion:reduce)").matches,phone=matchMed
 
 /* ---- text ---- */
 $("proof").innerHTML=[["3 days to 1","to build a quote",`p${at("Quote")}`],["↑ 16.1%","LinkedIn impressions",`p${at("LinkedIn")}`],["6 leads","from one trade show","j0"]].map(([n,l,h])=>`<a href="#${h}"><b>${n}</b><span>${l}</span></a>`).join("");
-$("work").innerHTML=cases.map((c,i)=>`<article class="step" id="p${i}" tabindex="-1"><h2>${esc(c.t)}</h2><p class="res">${esc(c.o)}</p><dl><div><dt>Problem</dt><dd>${esc(c.p)}</dd></div><div><dt>What I did</dt><dd>${esc(c.a)}</dd></div></dl><p class="use">${esc(c.g.join(", "))}</p>${c.demo?`<button type="button" class="demo" data-demo="${esc(c.demo)}" data-title="${esc(c.t)}">See how we did it</button>`:""}</article>`).join("");
+$("work").innerHTML=cases.map((c,i)=>`<article class="step" id="p${i}" tabindex="-1"><h2>${esc(c.t)}</h2><p class="res">${esc(c.o)}</p><dl><div><dt>Problem</dt><dd>${esc(c.p)}</dd></div><div><dt>What I did</dt><dd>${esc(c.a)}</dd></div></dl><p class="use">${esc(c.g.join(", "))}</p>${c.demo||c.git?`<div class="tries">${c.demo?`<button type="button" class="demo" data-demo="${esc(c.demo)}" data-title="${esc(c.t)}">${esc(c.btn||"See how we did it")}</button>`:""}${c.git?`<a class="demo code" href="${esc(c.git)}" target="_blank" rel="noopener">GitHub</a>`:""}</div>`:""}${c.note?`<p class="fine">${esc(c.note)}</p>`:""}</article>`).join("");
 $("jobs").innerHTML=jobs.map((j,i)=>`<article class="job" id="j${i}"><h3>${esc(j.t)}</h3><p class="co">${esc(j.c)}<br>${esc(j.w)}</p>${j.up?'<p class="up">Promoted from Management Intern</p>':""}${j.g.map(([h,l])=>(h?`<h4>${esc(h)}</h4>`:"")+`<ul>${l.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`).join("")}</article>`).join("");
 $("sk").innerHTML=skills.map(([h,l])=>`<div><h3>${esc(h)}</h3><p>${esc(l.map(x=>x[1]).join(", "))}</p></div>`).join("");
 $("fan").innerHTML=cards.map(([c,t,h,p,y],i)=>`<article class="card" style="--k:${i-2};--c:${c};--t:${t}"><h3>${esc(h)}</h3><p>${p}</p><p class="yr">${y}</p></article>`).join("");
@@ -306,7 +311,7 @@ const keys=[{el:null,box:$("fa"),d:hero,t:[]},
 const iSk=1+cases.length+jobs.length,iEnd=keys.length-1;
 keys.forEach(k=>{if(!k.t.length)return;k.box.insertAdjacentHTML("beforeend",`<div class="tags">${k.t.map(([s,x,y,h,al])=>`<span class="${h?"hot":""}" style="${al==="up"?`right:${x}%;transform:translateY(-100%);white-space:nowrap`:al==="r"?"right:0":`left:${x}%`};top:${y}%;${al==="c"?"transform:translateX(-50%);white-space:nowrap":""}">${esc(s)}</span>`).join("")}</div>`);k.tag=k.box.lastElementChild});
 $("fa").insertAdjacentHTML("beforeend",`<div id="spots">${cases.map((c,i)=>{const p=hero[spots[i]];return`<button type="button" class="spot ${p.x<180?"l":p.x>420?"r":""}" data-i="${i}" aria-label="Go to ${esc(c.t)}" style="left:${p.x/6}%;top:${p.y/6}%"><span>${esc(c.t)}</span></button>`}).join("")}</div>`);
-$("work").addEventListener("click",e=>{const b=e.target.closest(".demo");if(!b)return;$("sh").textContent=b.dataset.title;$("full").href=b.dataset.demo;$("frame").src=b.dataset.demo;$("show").showModal()});
+$("work").addEventListener("click",e=>{const b=e.target.closest("button.demo");if(!b)return;$("sh").textContent=b.dataset.title;$("full").href=b.dataset.demo;$("frame").src=b.dataset.demo;$("show").showModal()});
 $("shx").addEventListener("click",()=>$("show").close());
 $("show").addEventListener("click",e=>{if(e.target===$("show"))$("show").close()});
 $("show").addEventListener("close",()=>{$("frame").src="about:blank"});

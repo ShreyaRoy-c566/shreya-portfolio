@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Calculator prototype by Shreya Roy</title>
+<meta name="description" content="A working quote calculator prototype by Shreya Roy. All numbers are sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#176b43,#0d3a25);--bg:light-dark(#ffffff,#191b19);--ink:light-dark(#1c211e,#eef1ee);--mute:light-dark(#56605a,#a8b1ab);--line:light-dark(#d6dbd7,#343935);--head:light-dark(#eef1ee,#242825);--in:light-dark(#fbf9cf,#3a3917);--blue:light-dark(#1546a8,#a9c6ff);--green:light-dark(#176b43,#6fd3a0);--grp:light-dark(#dcefe3,#1f3a2b);--hot:#e4e02c;--on:#1a1b17;--dot:light-dark(#9aa39d,#7a837d);--ok:light-dark(#c9ecd6,#1d5236);--mid:light-dark(#ffe7a8,#5c4508);--no:light-dark(#ffd0c8,#6a2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.4 Carlito,Calibri,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.w{max-width:1280px;margin:0 auto;padding:22px clamp(10px,2.5vw,32px) 32px}
+.top{color:#fff;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between;padding:0 4px 20px}
+h1{font-size:clamp(32px,3.6vw,44px)}
+.top p{max-width:56ch;font-size:18px}
+.top small{font-size:15px;display:block}
+
+.book{background:var(--bg);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 16px;padding:0;color:#fff;counter-reset:s}
+.steps li{position:relative;list-style:none}
+.steps li+li::before,.steps li+li::after{content:"";position:absolute;top:21px;left:calc(-50% + 28px);width:calc(100% - 56px);height:3px;background:rgba(255,255,255,.3)}
+.steps li+li::after{background:var(--hot);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.steps li.in::after{transform:scaleX(1)}
+.steps .tip{position:absolute;top:15px;right:calc(50% + 26px);border:7.5px solid transparent;border-left:10px solid rgba(255,255,255,.55);border-right:0;z-index:1;transition:border-color .5s}
+.steps li.in .tip{border-left-color:var(--hot)}
+.steps button{display:grid;justify-items:center;width:100%;border:0;background:none;color:inherit;padding:0 4px;cursor:pointer;line-height:1.2;text-align:center}
+.steps button i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);font-style:normal;font-weight:700;font-size:19px;margin-bottom:7px;transition:background .3s,color .3s,border-color .3s}
+.steps button:hover i{border-color:#fff}
+.steps .done i{background:#fff;color:#176b43;border-color:#fff}
+.steps [aria-current] i{background:var(--hot);color:var(--on);border-color:var(--hot);box-shadow:0 0 0 5px rgba(228,226,44,.28)}
+.steps b{font-size:18px}.steps span{font-size:16px;opacity:.9}
+.steps :focus-visible{outline-color:#fff;outline-offset:2px}
+.fake{background:var(--on);color:#fff;padding:9px 20px;border-radius:10px 10px 0 0;font-size:16px;line-height:1.3}.fake b{color:var(--hot)}
+.now{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--grp);border-bottom:1px solid var(--line)}
+.now p{flex:1 1 380px;font-size:18px;line-height:1.35}
+.now div{display:flex;flex-wrap:wrap;gap:8px}
+.go{min-height:44px;padding:0 20px;border:0;border-radius:6px;background:var(--green);color:var(--bg);font-weight:700;cursor:pointer}
+@media(hover:hover){.go:hover{background:var(--hot);color:var(--on)}}
+.back{min-height:44px;padding:0 16px;border:1px solid var(--green);border-radius:6px;background:none;color:var(--green);cursor:pointer}
+.back:hover{background:var(--bg)}
+.sheet{margin-top:20px;border:1px solid var(--line);border-right:0;border-bottom:0}
+.sheet td:last-child,.sheet .num{text-align:right;font-variant-numeric:tabular-nums}
+.sheet td.g{text-align:left}.sheet td.how{color:var(--mute);font-size:16px}
+.sheet .g{border-right-color:transparent}.sheet .wide{border-right-color:transparent!important;text-align:left!important;line-height:1.35;padding-block:9px}
+.mail{margin-top:20px;max-width:760px;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.mail dl{margin:0;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--head);border-radius:8px 8px 0 0}
+.mail dl div{display:flex;gap:12px;padding:3px 0}.mail dt{width:66px;flex:none;color:var(--mute)}.mail dd{margin:0}
+.mail>div{padding:16px 20px 20px}.mail p+p{margin-top:10px}
+.mail ul{margin:14px 0;border-top:1px solid var(--line)}
+.mail li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}
+.mail li span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.flag{padding:12px 14px;border-radius:6px}
+.flag b{display:block;font-size:18px}
+.s0{background:var(--ok)}.s1{background:var(--mid)}.s2{background:var(--no)}
+.fx{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:74px 34px minmax(0,1fr) auto;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--line);min-height:46px}
+.fx>*{display:flex;align-items:center;padding:6px 12px}
+.fx b{justify-content:center;border-right:1px solid var(--line)}
+.fx i{font-family:Georgia,serif;color:var(--mute);padding-right:0}
+.fx code{font:inherit;overflow-wrap:anywhere}
+.fx button{border:0;border-left:1px solid var(--line);background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.note{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 26px;padding:16px 20px 18px;border-bottom:1px solid var(--line)}
+.note h2{font-size:20px}
+.note label{display:block;margin-top:8px}
+.note select{width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;cursor:pointer}
+.note blockquote{margin:0;align-self:center;background:light-dark(#fff9b8,#4a4613);padding:14px 18px;border-radius:2px 2px 14px 2px;font-size:18px;line-height:1.5;box-shadow:0 2px 6px rgba(0,0,0,.16)}
+mark{background:light-dark(#efe85a,#7a731c);color:inherit;padding:0 2px;border-radius:2px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+table{border-collapse:collapse;table-layout:fixed;width:100%}
+.sh th,.sh td{border:1px solid var(--line);border-top:0;border-left:0;height:42px;padding:0 10px;text-align:left;font-weight:400;line-height:1.15}
+.sh tbody tr{height:42px}
+.sh thead th{height:26px;background:var(--head);text-align:center;color:var(--mute);font-size:15px;padding:0}
+.sh .n{width:38px;background:var(--head);text-align:center;color:var(--mute);font-size:15px;padding:0}
+.sh .g{background:var(--grp);font-weight:700}
+#left .v{width:228px}#left .u{width:82px;color:var(--mute);font-size:16px}
+.cell{background:var(--in);padding:0!important}
+.cell>div{display:flex;align-items:stretch;height:41px}
+.cell input,.cell select{flex:1;width:100%;border:0;background:none;color:var(--blue);font-size:17px;padding:0 10px;height:41px;border-radius:0}
+.cell select{cursor:pointer}.cell option{background:var(--bg);color:var(--ink)}
+.cell input{appearance:textfield;-moz-appearance:textfield}
+.cell input::-webkit-inner-spin-button{display:none}
+.cell button{width:42px;flex:none;border:0;border-left:1px solid var(--line);background:none;color:var(--blue);font-size:20px;line-height:1;cursor:pointer}
+.cell button:hover:not(:disabled){background:var(--hot);color:var(--on)}.cell button:disabled{opacity:.35;cursor:default}
+#right .n{display:none}
+#right .e{width:142px}#right .a{width:124px;text-align:right;font-variant-numeric:tabular-nums}
+#right .d{color:var(--mute);font-size:16px;position:relative}
+#right .d i{position:absolute;left:0;top:7px;bottom:7px;background:light-dark(#b5dfc5,#245c3e);transition:width .3s;z-index:0}
+#right .d span{position:relative;z-index:1;color:var(--ink)}
+[data-f]{cursor:cell}
+[data-f].sel{outline:2.5px solid var(--green);outline-offset:-2px}
+[data-f].sel::after{content:"";position:absolute;right:0;bottom:0;width:8px;height:8px;background:var(--green);border:1px solid var(--bg);z-index:2}
+#right .a{position:relative}
+.sh .sum td:not(.n){font-weight:700;border-top:1.5px solid var(--mute)}
+#right thead .a{text-align:center}
+#right .tot{background:var(--hot);color:var(--on);position:relative;padding:0 14px}
+.tot div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tot span{font-size:18px;line-height:1.2}.tot small{display:block;font-size:15px}
+.tot strong{font-size:clamp(38px,4.2vw,54px);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.st b{display:block;font-size:19px}.st{font-size:16px!important}
+.btn{min-height:36px;padding:0 16px;border:1px solid var(--green);border-radius:6px;background:var(--bg);color:var(--green);cursor:pointer}
+.btn:hover{background:var(--green);color:var(--bg)}
+
+.pad{padding:28px clamp(16px,3vw,40px) 36px}
+.pad h2{font-size:30px}.pad>p{max-width:70ch;margin-top:8px;font-size:18px}
+.scale{margin-top:22px}
+.lane{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 24px;align-items:center;border-top:1px solid var(--line);padding-block:12px}
+.lane small{display:block;font-size:16px;color:var(--mute)}
+.trk{position:relative;height:62px;margin-inline:34px}
+.trk::before{content:"";position:absolute;left:-34px;right:-34px;top:18px;height:1.5px;background:var(--line)}
+.dot{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;font-size:16px;line-height:1.2;white-space:nowrap;transition:left .45s cubic-bezier(.3,.8,.3,1)}
+.dot i{width:22px;height:22px;margin:7px 0 6px;border-radius:50%;background:var(--dot)}
+.dot.o i{background:var(--bg);border:3px solid var(--dot)}
+.dot.y{font-size:20px;font-weight:700}.dot.y i{width:36px;height:36px;margin:0 0 3px;background:var(--hot);box-shadow:0 0 0 1.5px var(--on)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.rules div{padding:14px 16px 16px;border-radius:6px}
+.rules div:nth-child(1){background:var(--ok)}.rules div:nth-child(2){background:var(--mid)}.rules div:nth-child(3){background:var(--no)}
+.rules h3{font-size:20px}.rules p{margin-top:6px}
+.scroll{overflow-x:auto;margin:20px 0 18px;border:1px solid var(--line);border-right:0;border-bottom:0}
+#sheet{min-width:700px}#sheet .cell{background:var(--bg)}#sheet .cell input{width:100%}#sheet .in.cell{background:var(--in)}
+#facts{margin-top:20px}
+details{border-top:1px solid var(--line);scroll-margin-top:60px}details:last-child{border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:16px;align-items:center;min-height:54px;padding-block:8px;cursor:pointer;list-style:none;font-size:20px;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;text-align:center;font-weight:400}
+details[open] summary::after{content:"−"}
+summary:hover{color:var(--green)}
+summary output{font-weight:400;font-variant-numeric:tabular-nums}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px clamp(28px,4vw,56px);padding:4px 0 28px}
+.ex h3{font-size:17px;color:var(--green);margin-bottom:6px}
+.ex p{font-size:18px;line-height:1.45}.ex p+p{margin-top:10px}
+.ex li{display:flex;justify-content:space-between;gap:16px;padding:6px 10px;border:1px solid var(--line);margin-top:-1px;line-height:1.3}
+.ex li span:last-child{text-align:right;flex:none;max-width:62%;font-variant-numeric:tabular-nums}
+.ex .smp{font-size:16px;color:var(--mute)}
+
+.foot{position:sticky;bottom:0;z-index:4}
+.tabs{display:flex;align-items:stretch;background:var(--head);border-top:1px solid var(--line);border-radius:0 0 10px 10px;overflow-x:auto}
+.tabs button{flex:none;min-height:46px;padding:0 20px;border:0;border-right:1px solid var(--line);background:none;cursor:pointer;color:var(--mute)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--green);font-weight:700;box-shadow:inset 0 -3px var(--green)}
+.foot>output{position:absolute;right:0;top:1px;bottom:0;display:flex;align-items:center;padding:0 18px;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--head);border-radius:0 0 10px 0}
+.tabs .ref{color:var(--mute)}.tabs .gap{flex:none;width:18px;border-right:1px solid var(--line)}
+
+@media(max-width:1020px){.grid{grid-template-columns:minmax(0,1fr)}#right .n{display:table-cell}#right{border-top:8px solid var(--head)}#left .v{width:46%}}
+@media(max-width:620px){
+.w{padding:16px 0 0}.top{padding-inline:16px}.book,.fx,.tabs{border-radius:0}
+.note{grid-template-columns:minmax(0,1fr);padding-inline:14px}
+.fx{grid-template-columns:52px 26px minmax(0,1fr) auto}.fx>*{padding:6px 8px}.fx code{font-size:16px;line-height:1.2}
+.sh .n{width:28px}#left .u{width:0;padding:0;border:0;font-size:0}#left .v{width:52%}.sh th,.sh td{height:46px;padding-inline:8px}
+.cell>div,.cell input,.cell select{height:45px}
+#right .e{width:94px}#right .a{width:88px}#right .d{font-size:15px}
+.lane,.ex,.rules{grid-template-columns:minmax(0,1fr)}.trk{margin-inline:26px}.trk::before{left:-26px;right:-26px}
+.tabs button{padding:0 14px}.steps{padding-inline:6px}.steps button{padding:0 1px}.steps button i{width:36px;height:36px;font-size:17px}.steps li+li::before,.steps li+li::after{top:17px;left:calc(-50% + 21px);width:calc(100% - 42px)}.steps .tip{top:11px;right:calc(50% + 19px)}.steps b{font-size:14px}.steps span{display:none}.fake{border-radius:0;padding:8px 14px}.now{padding:12px 14px}.now p{flex-basis:100%;font-size:17px}.now div{width:100%}.go{flex:1}.sheet .hide{display:none}.foot>output{position:static;border-radius:0;justify-content:center;min-height:36px;background:var(--hot);color:var(--on);font-weight:700}
+.tot div{flex-wrap:wrap;gap:2px 12px;padding-block:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="w">
+<div class="top">
+  <div><h1>Quote Calculator</h1><p>Follow one quote from the client's request to the approved file.</p></div>
+  <small>A portfolio rebuild by Shreya Roy</small>
+</div>
+<ol class="steps" id="steps" aria-label="Steps"></ol>
+<div class="book" id="book">
+  <p class="fake"><b>Sample data only.</b> These are not real numbers. No real clients, quotes, competitor prices or company rates are shown.</p>
+  <div class="now"><p id="nowT" aria-live="polite"></p><div id="nowB"></div></div>
+  <div class="fx"><b id="ref"></b><i aria-hidden="true">fx</i><code id="fx" aria-live="polite"></code><button type="button" id="why">Explain</button></div>
+
+  <section id="p-quote" role="tabpanel" aria-label="Quote">
+    <div class="note">
+      <div><h2>A request comes in</h2><label for="pick">Sample request</label><select id="pick"></select></div>
+      <blockquote id="ask"></blockquote>
+    </div>
+    <div class="grid"><table class="sh" id="left" aria-label="Your inputs"></table><table class="sh" id="right" aria-label="The quote"></table></div>
+  </section>
+
+  <section id="p-tech" class="pad" role="tabpanel" aria-label="Tech check" hidden>
+    <h2>Can we build it in this time?</h2>
+    <p>The days come from the sales rep's inputs. The tech lead checks each line and adds or removes days where the job is harder or easier than it looks.</p>
+    <table class="sh sheet" id="effort"></table>
+  </section>
+
+  <section id="p-check" class="pad" role="tabpanel" aria-label="Price check" hidden>
+    <h2>Is the price right?</h2>
+    <p>Finance compares the quote with a table of rough competitor estimates (made up here) that the team keeps up to date, then looks at the margin.</p>
+    <table class="sh sheet" id="rivals"></table>
+    <h2 style="margin-top:36px">The same job, priced by hand</h2>
+    <p id="gap"></p>
+    <div class="scale" id="scale"></div>
+    <h2 style="margin-top:36px">What gets flagged for the approvers</h2>
+    <div class="rules">
+      <div><h3>All checks passed</h3><p>Project margin is 30% or more, requirements are at least mostly clear, and the price is no higher than the most expensive competitor.</p></div>
+      <div><h3>Needs a closer look</h3><p>Project margin is between 22% and 30%, requirements are an early idea, a SaaS contract has to run on client servers, or the price is above every competitor.</p></div>
+      <div><h3>Below the margin floor</h3><p>Project margin drops below 22%. The approver needs a written reason before saying yes.</p></div>
+    </div>
+  </section>
+
+  <section id="p-approve" class="pad" role="tabpanel" aria-label="Approval" hidden>
+    <h2>The approval email</h2>
+    <p>It goes out by itself once finance confirms the price. This is a sample with made-up numbers, so nothing is really sent.</p>
+    <div class="mail" id="mail"></div>
+  </section>
+
+  <section id="p-final" class="pad" role="tabpanel" aria-label="Final file" hidden>
+    <h2>The final quote file</h2>
+    <p>Everything behind the price in one place, with who approved it and when.</p>
+    <table class="sh sheet" id="file"></table>
+    <p style="margin-top:18px"><button class="btn" type="button" id="copy">Copy quote</button></p>
+  </section>
+
+  <section id="p-rates" class="pad" role="tabpanel" aria-label="Rates" hidden>
+    <h2>One rate sheet behind every quote</h2>
+    <p>Made-up daily cost of each role by location, in dollars. The tech team and finance keep it up to date together. Change a rate once and every quote follows. The yellow columns feed the current quote.</p>
+    <div class="scroll"><table class="sh" id="sheet"></table></div>
+    <button class="btn" type="button" id="reset">Restore sample rates</button>
+  </section>
+
+  <section id="p-method" class="pad" role="tabpanel" aria-label="How it works" hidden>
+    <h2>How each number is worked out</h2>
+    <p>Open a factor to see its formula with the numbers from your quote, and how the industry handles it. Figures from published sources are linked. The rest are sample values a company would replace with its own.</p>
+    <div id="facts"></div>
+  </section>
+
+  <div class="foot"><output id="mini"></output><div class="tabs" role="tablist" aria-label="Sheets"></div></div>
+</div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const usd=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const k=n=>"$"+Math.round(n/1000)+"k";
+
+/* ---------- sample data: everything the rules use lives here ---------- */
+const ROLES=["Solution lead","Data engineer","Developer","Project manager"];
+const LOC=["North America","Europe","Middle East","Asia","Remote team"];
+const RATES=[[900,860,820,560,420],[720,690,640,420,300],[680,640,600,390,280],[760,730,700,470,340]];
+const TYPE=[                                      // extra days for lead, engineer, developer; extra software fee
+  {n:"Monitoring",d:[0,0,0],fee:0},
+  {n:"Monitoring + predictions",d:[6,20,4],fee:9000},
+  {n:"Monitoring + digital twin",d:[15,35,20],fee:18000}];
+const DAYS={dash:3,more:.8,kpiLead:.15,kpiEng:.35,src:3.5,kickoff:4,test:.15,pm:.12};
+const SETUP=[{n:"Cloud",days:4,cost:2500},{n:"Client servers",days:12,cost:9000},{n:"Both",days:16,cost:11000}];
+const SCOPE=[{n:"Signed off",c:.05},{n:"Mostly clear",c:.1},{n:"Early idea",c:.2}];
+const LOCAL=[.7,.4,.15];
+const STAY=[{bed:113,meal:68},{bed:210,meal:95},{bed:190,meal:90},{bed:150,meal:75}];
+const FARE=[{n:"Domestic",fare:450,extra:0},{n:"International",fare:1400,extra:250}];
+const CAR=60;
+const COVER=[{n:"Office hours",d:2},{n:"24/7 on call",d:6}];
+const FEE={base:15000,dash:2200,kpi:150,src:1500};   // yearly software list price
+const HOST={base:3600,dash:240};
+const CONTRACT=[
+  {n:"SaaS subscription",x:1.1,up:.05},
+  {n:"Yearly, auto-renew",x:1,up:.05},
+  {n:"3-year direct",x:.89,up:0},
+  {n:"One-time license",x:0,up:0},
+  {n:"Project only",x:0,up:0}];
+const LICENCE=3, UPKEEP=.2;
+const MARKET=[1,.99,.98,.8];                      // competitor price level by region
+const BILL=[{n:"Monthly",wait:30},{n:"At milestones",wait:60},{n:"On completion",wait:120}];
+const MARGIN=.35, FINANCE=.09;
+const HAND=[.12,.28,.42,.52];                      // margin each manual estimator would add
+const RIVALS=[["A",.88],["B",1.07],["C",1.27]];
+
+const SAMPLES=[
+ {n:"Texas refinery",s:{dash:5,kpi:20,sources:4,type:0,setup:0,scope:0,region:0,mix:1,visits:2,people:2,nights:3,trip:0,contract:1,bill:0,support:3,cover:0,disc:0},
+  q:"We need <mark>5 dashboards</mark> covering <mark>about 20 KPIs</mark> for our <mark>Texas</mark> refinery, pulling from <mark>four systems</mark>. <mark>Cloud</mark> is fine and the <mark>requirements are signed off</mark>. Plan on <mark>two site visits</mark>, <mark>three months of support</mark> and a <mark>yearly contract</mark>."},
+ {n:"Gulf petrochemical plant",s:{dash:10,kpi:40,sources:7,type:1,setup:1,scope:1,region:2,mix:1,visits:4,people:2,nights:5,trip:1,contract:2,bill:1,support:6,cover:0,disc:0},
+  q:"We want <mark>10 screens</mark> and <mark>40 KPIs</mark>, plus <mark>early warning of equipment failures</mark>, at our <mark>Middle East</mark> plant. Data sits in <mark>seven systems</mark> and must stay on <mark>our own servers</mark>. Expect <mark>four visits from abroad</mark>, <mark>six months of support</mark> and a <mark>3-year contract</mark>."},
+ {n:"European chemicals group",s:{dash:15,kpi:60,sources:10,type:2,setup:2,scope:2,region:1,mix:2,visits:5,people:3,nights:4,trip:1,contract:0,bill:2,support:12,cover:1,disc:10},
+  q:"We are exploring a <mark>digital twin</mark> with <mark>around 15 screens</mark> and <mark>60 KPIs</mark> for sites in <mark>Europe</mark>. There are <mark>ten or so data sources</mark>, <mark>part cloud and part on site</mark>, and it is <mark>still an early idea</mark>. We prefer a <mark>subscription</mark>, need <mark>24/7 support for a year</mark> and hope for <mark>10% off</mark>."}];
+
+const FIELDS=[
+ ["The job",[
+  ["dash","Dashboards or screens",[1,30],"screens",1,[2,5,10,15]],
+  ["kpi","KPIs to track",[5,150],"KPIs",5,[10,20,40,60]],
+  ["sources","Data sources to connect",[1,20],"systems",1],
+  ["type","Type of solution",TYPE.map(p=>p.n)],
+  ["setup","Where it runs",SETUP.map(p=>p.n)],
+  ["scope","How clear the requirements are",SCOPE.map(p=>p.n)]]],
+ ["Place and people",[
+  ["region","Client location",LOC.slice(0,4)],
+  ["mix","Who does the work",["Mostly local team","Split","Mostly remote team"]]]],
+ ["Site visits",[
+  ["visits","Number of visits",[0,12],"visits",1],
+  ["people","People on each visit",[1,8],"people",1],
+  ["nights","Nights per visit",[1,21],"nights",1],
+  ["trip","Travel",FARE.map(p=>p.n)]]],
+ ["Contract",[
+  ["contract","Contract type",CONTRACT.map(p=>p.n)],
+  ["bill","Billing for the project",BILL.map(p=>p.n)],
+  ["support","Support after launch",[0,36],"months",1],
+  ["cover","Support hours",COVER.map(p=>p.n)],
+  ["disc","Discount",[0,25],"%",1]]]];
+
+/* ---------- the pricing rules ---------- */
+function price(s,rates){
+  const ty=TYPE[s.type],set=SETUP[s.setup],on=LOCAL[s.mix],D=DAYS;
+  const rate=i=>on*rates[i][s.region]+(1-on)*rates[i][4];
+  // effort in days
+  const w={dash:Math.min(s.dash,5)*D.dash+Math.max(0,s.dash-5)*D.dash*D.more,kpi:s.kpi*(D.kpiLead+D.kpiEng),src:s.sources*D.src,set:set.days,type:ty.d[0]+ty.d[1]+ty.d[2]};
+  const build=w.dash+w.kpi+w.src+w.set+w.type;
+  w.test=build*D.test;w.pm=(build+w.test+D.kickoff)*D.pm;w.adj=s.adj||0;
+  const d=[D.kickoff+s.kpi*D.kpiLead+ty.d[0],s.kpi*D.kpiEng+w.src+w.set+ty.d[1]+w.test/2+w.adj,w.dash+ty.d[2]+w.test/2,w.pm];
+  const days=d.reduce((a,b)=>a+b,0),r=d.map((_,i)=>rate(i)),team=d.reduce((a,x,i)=>a+x*r[i],0);
+  // travel: first and last day at 75% of the meal rate
+  const st=STAY[s.region],f=FARE[s.trip],n=s.nights;
+  const t={fare:f.fare+f.extra,bed:n*st.bed,meal:(n+.5)*st.meal,car:(n+1)*CAR};
+  const head=t.fare+t.bed+t.meal+t.car,travel=s.visits*s.people*head;
+  const support=s.support*COVER[s.cover].d*r[1];
+  const direct=team+travel+set.cost+support;
+  const buffer=direct*SCOPE[s.scope].c,finance=(direct+buffer)*FINANCE*BILL[s.bill].wait/365;
+  const cost=direct+buffer+finance,project=cost/(1-MARGIN);
+  // software: three years, by contract type
+  const list=FEE.base+FEE.dash*s.dash+FEE.kpi*s.kpi+FEE.src*s.sources+ty.fee;
+  const c=CONTRACT[s.contract],host=s.setup===1||s.contract===4?0:(HOST.base+HOST.dash*s.dash)*(s.setup===2?.6:1);
+  const soft=[0,1,2].map(y=>s.contract===4?0:s.contract===3?(y?0:LICENCE*list)+UPKEEP*LICENCE*list+host:list*c.x*(1+c.up)**y+(s.contract===0?0:host));
+  const keep=1-s.disc/100,years=soft.map((v,y)=>(v+(y?0:project))*keep);
+  const total=years[0],mk=MARKET[s.region];
+  const mkt=((14000+3000*s.dash+520*s.kpi+3000*s.sources+ty.d.reduce((a,b)=>a+b,0)*850+set.days*800+s.support*COVER[s.cover].d*700+10000)*(1+SCOPE[s.scope].c))*mk+travel*1.3+soft[0]*1.05;
+  return{w,d,r,days,team,t,head,travel,setup:set.cost,support,direct,buffer,finance,cost,project,profit:project-cost,list,host,soft,
+    off:(project+soft[0])*s.disc/100,years,total,three:years[0]+years[1]+years[2],margin:1-cost/(project*keep),
+    weeks:Math.max(4,Math.ceil(days/5/(s.dash>8?5:3.5))),
+    hand:HAND.map(m=>cost/(1-m)+soft[0]),rivals:RIVALS.map(([n,x])=>[n,mkt*x])};
+}
+function approve(s,q){
+  const top=Math.max(...q.rivals.map(r=>r[1])),pct=Math.floor(q.margin*100+1e-6);
+  if(pct<22)return["Below the margin floor",`Project margin is ${pct}%, below the 22% floor.`];
+  const why=[];
+  if(pct<30)why.push(`project margin is ${pct}%, under the 30% target`);
+  if(s.scope===2)why.push("requirements are still an early idea");
+  if(s.contract===0&&s.setup===1)why.push("SaaS normally runs in the supplier's cloud, not on client servers");
+  if(q.total>top)why.push("the price is above every competitor");
+  if(why.length){const t=why.length>1?why.slice(0,-1).join(", ")+" and "+why.at(-1):why[0];return["Needs a closer look",t[0].toUpperCase()+t.slice(1)+"."]}
+  return["All checks passed",`Project margin is ${pct}%, requirements are clear enough and the price fits the market.`];
+}
+
+/* ---------- the explanations ---------- */
+const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,D1=n=>(Math.round(n*10)/10).toLocaleString("en-US"),pc=x=>Math.round(x*100)+"%";
+const FACTS=[
+ ["team","Team effort",q=>D1(q.days)+" days",(s,q)=>[["Dashboards",`${s.dash>5?"5":s.dash} × 3 days${s.dash>5?` + ${s.dash-5} × 2.4`:""} = ${D1(q.w.dash)}`],["KPIs",`${s.kpi} × 0.5 day = ${D1(q.w.kpi)}`],["Data sources",`${s.sources} × 3.5 days = ${D1(q.w.src)}`],["Installation",D1(q.w.set)+" days"],...(s.type?[[TYPE[s.type].n,D1(q.w.type)+" days"]]:[]),["Kickoff",DAYS.kickoff+" days"],["Testing, 15% of the build",D1(q.w.test)+" days"],["Project management, 12%",D1(q.w.pm)+" days"],...(q.w.adj?[["Tech lead's adjustment",(q.w.adj>0?"+":"")+q.w.adj+" days"]]:[])],
+  `<p>This is parametric estimating: count the things to build, multiply each by a standard effort, then add testing and management as percentages.</p><p>The days for each item are internal estimates from the tech team, based on how long similar work has taken before. They get updated as projects finish. After five dashboards the effort drops 20%, because layouts and components get reused.</p><p>KPIs are counted separately because the chart is quick and the definition is slow. Each one needs an agreed formula, units, time window, target and owner, then a check against a figure the plant already trusts.</p>`,
+  "Sample values: days per dashboard and KPI, reuse saving, testing and management percentages."],
+ ["sources","Data sources and connections",q=>D1(q.w.src)+" days",(s,q)=>[["Sources",s.sources],["Days for each",DAYS.src],["Total",D1(q.w.src)+" days"],["Share of all work",pc(q.w.src/q.days)]],
+  `<p>In a plant, a source is usually a process historian, a control system, a lab system (LIMS), a maintenance system or an ERP. Historians and control systems are commonly read through OPC UA or a vendor connector, and business systems through SQL or an API.</p><p>For each one the team gets access, maps tags to equipment names, aligns timestamps and units, handles gaps and bad-quality readings, and sets a refresh rate. This is often the longest part of the build, so the tech team sets the days for each source from past projects.</p>`,
+  "Sample value: 3.5 days for every source. A real rate card would separate a clean SQL database from an old control system."],
+ ["setup","Where it runs",(q,s)=>SETUP[s.setup].n,(s,q)=>[["Installation work",SETUP[s.setup].days+" days"],["Servers, security and licenses",usd(q.setup)],["Cloud hosting, each year",s.contract===0?"Included in SaaS":usd(q.host)]],
+  `<p>Plant control networks are kept apart from office networks and the internet. Cisco's reference design places an ${A("https://www.cisco.com/c/en/us/solutions/collateral/internet-of-things/idmz-hybrid-cloud-arch-wp.html","industrial DMZ")} between them, so data crosses at one controlled point and the plant keeps running if the outside link is cut.</p><p><b>Cloud</b> is fastest to install, and hosting becomes a yearly cost. <b>Client servers</b> take longer: hardware sizing, operating system hardening, change approvals, offline updates and a security review. <b>Both</b> keeps collection on site and analysis in the cloud, so two environments need building and testing.</p>`,
+  "Sample values: installation days, equipment cost and hosting fee."],
+ ["travel","Site visits",q=>usd(q.travel),(s,q)=>[["Fare"+(s.trip?", visa and insurance":""),usd(q.t.fare)],["Hotel",`${s.nights} × ${usd(STAY[s.region].bed)} = ${usd(q.t.bed)}`],["Meals",`${s.nights+.5} × ${usd(STAY[s.region].meal)} = ${usd(q.t.meal)}`],["Local transport",`${s.nights+1} days = ${usd(q.t.car)}`],["One person, one visit",usd(q.head)],["Total",`${s.visits} visits × ${s.people} people = ${usd(q.travel)}`]],
+  `<p>Travel is usually estimated per person, per trip. Many US firms use government daily rates as the ceiling. North America here uses the ${A("https://www.gsa.gov/policy-regulations/regulations/federal-travel-regulation/ftr-and-related-files/gsa-per-diem-bulletin-ftr-2701","fiscal 2027 standard US rates")}: $113 for lodging and $68 for meals. Abroad, the ${A("https://allowances.state.gov/Perdiem.asp","State Department sets maximum rates")} by location.</p><p>The first and last day are paid at ${A("https://fedratecalc.com/per-diem-rates-2027/","75% of the meal rate")}, which is why three nights count as 3.5 meal days. Typical visits are a kickoff workshop, installation, acceptance testing and training. Plants may also require safety induction before anyone goes on site.</p>`,
+  "Sample values: fares, local transport and the daily rates outside the US. Travel time itself is not billed here."],
+ ["buffer","Risk buffer",q=>usd(q.buffer),(s,q)=>[["Direct cost",usd(q.direct)],["Requirements",SCOPE[s.scope].n],["Buffer",pc(SCOPE[s.scope].c)],["Added",usd(q.buffer)]],
+  `<p>"How clear the requirements are" asks how much is still unknown. <b>Signed off</b> means the dashboards, KPIs and sources are listed and agreed. <b>Mostly clear</b> means a few are open. <b>Early idea</b> means the client knows the problem but not the solution.</p><p>Engineering firms formalize this with estimate classes: the less that is defined, the wider the error. One published version runs from ${A("https://commons.lbl.gov/x/ZJYUCQ","−30% to +50% at concept stage, down to −5% to +15% when defined")}, with contingency falling from about 50% to 10%. For services projects, ${A("https://www.teamwork.com/blog/price-professional-services-projects/","5% to 15%")} is a common range. An early idea is often sold as a small paid discovery phase first.</p>`,
+  "Sample values: 5%, 10% and 20%."],
+ ["finance","Billing cycle",q=>usd(q.finance),(s,q)=>[["Cost before billing",usd(q.direct+q.buffer)],["Average wait",BILL[s.bill].wait+" days"],["Cost of money",pc(FINANCE)+" a year"],["Added",usd(q.finance)]],
+  `<p>The team is paid every month, but the client may pay later, so the supplier funds the gap. The formula is cost × yearly interest × days waited ÷ 365.</p><p><b>Monthly</b> billing suits time-and-materials work. <b>Milestones</b> suit a fixed price, with payments tied to events such as design sign-off, factory acceptance, site acceptance and go-live. <b>On completion</b> is the riskiest for the supplier, because one late sign-off holds up everything.</p>`,
+  "Sample values: wait in days and the 9% rate."],
+ ["margin","Margin",q=>usd(q.profit),(s,q)=>[["Full project cost",usd(q.cost)],["Target margin",pc(MARGIN)],["Project price",`${usd(q.cost)} ÷ 0.65 = ${usd(q.project)}`],["Margin after discount",Math.floor(q.margin*100+1e-6)+"%"]],
+  `<p>Margin is a share of the price, so the cost is ${A("https://www.teamwork.com/blog/price-professional-services-projects/","divided by one minus the margin")}. Adding 35% on top of cost is a common spreadsheet slip: it gives a markup of 35% but a margin of only 26%.</p><p>Every quote here goes to the product lead. The color tells them how carefully to look, like the ${A("https://umbrex.com/resources/frameworks/pricing-frameworks/approval-threshold-frameworks/","green, amber and red bands")} used in pricing frameworks. Some companies let green quotes go out with no approval at all.</p>`,
+  "Sample values: the 35% target and the 30% and 22% limits."],
+ ["software","Contract type",(q,s)=>CONTRACT[s.contract].n,(s,q)=>[["Yearly list price",usd(q.list)],...[["Monthly commitment","+10%"],["Yearly commitment","List price"],["3-year commitment","−11%"],["One-time license",`3 × list = ${usd(3*q.list)}`],["Software license","None"]].slice(s.contract,s.contract+1),...(s.contract<3?[["Increase at each renewal",pc(CONTRACT[s.contract].up)]]:[]),...(s.contract===3?[["Yearly upkeep","20% of the license"]]:[]),...q.soft.map((v,i)=>["Year "+(i+1)+(s.contract!==0&&q.host?" with hosting":""),usd(v)])],
+  `<p>The project is paid for once. The software is priced on its own, by how the client commits.</p><p><b>SaaS subscription:</b> the supplier hosts it, and one fee covers hosting, updates and standard support. AVEVA describes its ${A("https://www.aveva.com/content/dam/aveva/documents/datasheets/Datasheet_AVEVA_FlexSubscription_22-09.pdf.coredownload.inline.pdf","cloud subscription")} this way.</p><p><b>Yearly, auto-renew:</b> it rolls over unless the client gives notice before a set date. Renewal increases are often capped, and ${A("https://vendorbenchmark.com/guides/multi-year-vs-annual-deal-benchmark","caps generally run 3% to 7%")}.</p><p><b>3-year direct:</b> signed directly with the client at a fixed price. The same benchmark puts the median extra discount at 11.2 points over a one-year deal.</p><p><b>One-time license:</b> the client owns the right to use it and pays ${A("https://vendorbenchmark.com/glossary/software-maintenance-support-fees","18% to 22% a year")} for updates and support.</p><p><b>Project only:</b> no software fee, for work built on tools the client already owns.</p>`,
+  "Sample values: list price, the 10% premium for monthly commitment, and the license at three times the yearly price."],
+ ["support","Support after launch",q=>usd(q.support),(s,q)=>[["Months",s.support],["Engineer days each month",COVER[s.cover].d],["Blended day rate",usd(q.r[1])],["Cost before margin",usd(q.support)]],
+  `<p>This is hands-on help from the project team, on top of the bug fixes and updates in the software contract. The first weeks after launch, often called hypercare, are the busiest: users ask questions, readings drift and KPI formulas get corrected.</p><p>A service level agreement (SLA) sets how fast the team responds and how fast it resolves, by severity. Office hours suits reporting. Round-the-clock cover needs an on-call rota, so it costs about three times as much here, and is worth it when operators act on the screens during a shift.</p>`,
+  "Sample values: 2 or 6 engineer days a month."],
+ ["market","Competitor prices",q=>k(q.rivals[0][1])+" to "+k(q.rivals[2][1]),(s,q)=>[...q.rivals.map(r=>["Rival "+r[0],usd(r[1])]),["This quote",usd(q.total)]],
+  `<p>Cost sets the lowest sensible price and the market sets the highest. The comparison is a check, and it never changes the calculated price.</p><p>Rivals rarely publish prices, so teams piece ranges together from lost bids, public tenders, marketplace listings and client feedback, then adjust for size and region. Each figure needs a date and a source, because old prices mislead.</p>`,
+  "Sample values: all three rivals are invented."]];
+
+/* ---------- state and page ---------- */
+const TABS=[["quote","Quote"],["tech","Tech check"],["check","Price check"],["approve","Approval"],["final","Final file"],["rates","Rates"],["method","How it works"]];
+const STEPS=[
+ ["quote","Sales","Fills in the request","<b>The sales rep</b> reads the client's request and fills in the yellow cells from what they know. The price appears right away.","Send to the tech lead"],
+ ["tech","Tech lead","Verifies the work","<b>The tech lead</b> cross-checks the days, the data connections and the setup, and adjusts them if needed.","Verify and send to finance"],
+ ["check","Finance","Checks the price","<b>Finance</b> compares the price with the latest competitor estimates and checks the margin and billing terms.","Confirm and email for approval"],
+ ["approve","Approval","Product lead signs off","<b>The product lead</b> gets the quote by email automatically, with the region head on CC.","Approve the quote"],
+ ["final","Final file","Saved with the record","<b>The final file</b> is created with the full breakdown, the analysis, the approver and the date.","Start the next request"]];
+const fresh=i=>({adj:0,...SAMPLES[i].s});
+let st={pick:0,s:fresh(0),rates:RATES.map(r=>[...r]),sel:"total",step:0,reach:0,ok:null},timer,lines={};
+const HOWFOR={dash:"team",kpi:"team",sources:"sources",type:"team",setup:"setup",scope:"buffer",region:"travel",mix:"team",visits:"travel",people:"travel",nights:"travel",trip:"travel",contract:"software",bill:"finance",support:"support",cover:"support",disc:"margin"};
+const ALL=FIELDS.flatMap(f=>f[1]),REF={};
+
+function drawInputs(){
+  let n=0;
+  $("left").innerHTML=`<thead><tr><th class="n"></th><th>A</th><th class="v">B</th><th class="u">C</th></tr></thead><tbody>${FIELDS.map(([t,fs])=>`<tr><td class="n">${++n}</td><td class="g" colspan="3">${t}</td></tr>`+fs.map(([id,l,o,u,by,qk])=>{
+    REF[id]="B"+(++n);const v=st.s[id];
+    const cell=typeof o[0]==="number"
+      ?`<input id="${id}" type="number" inputmode="numeric" min="${o[0]}" max="${o[1]}" value="${v}"${qk?` list="${id}-l"`:""}>${qk?`<datalist id="${id}-l">${qk.map(x=>`<option value="${x}">`).join("")}</datalist>`:""}<button type="button" id="${id}-dn" data-n="${id}" data-d="-${by}" aria-label="Less: ${l}">−</button><button type="button" id="${id}-up" data-n="${id}" data-d="${by}" aria-label="More: ${l}">+</button>`
+      :`<select id="${id}">${o.map((x,i)=>`<option value="${i}"${i===v?" selected":""}>${x}</option>`).join("")}</select>`;
+    return`<tr><td class="n">${n}</td><td><label for="${id}">${l}</label></td><td class="cell v"><div>${cell}</div></td><td class="u">${u&&typeof u==="string"?u:""}</td></tr>`}).join("")).join("")}</tbody>`;
+}
+function drawQuoteShell(){
+  // [key, label, explanation]; two-row cells are the total and the approval
+  const R=["team","travel","setup","support","buffer","finance","cost","profit","project","software","off","y2","y3","three"];
+  let n=5;
+  $("right").innerHTML=`<thead><tr><th class="n"></th><th class="e">D</th><th>E</th><th class="a">F</th></tr></thead><tbody>
+  <tr><td class="n">1</td><td class="g" colspan="3">The quote</td></tr>
+  <tr><td class="n">2</td><td class="tot" colspan="3" rowspan="2" data-f="total" tabindex="0"><div><span><b id="totL"></b><small id="totW"></small></span><strong id="total"></strong></div></td></tr><tr><td class="n">3</td></tr>
+  <tr><td class="n">4</td><td class="st" id="st" colspan="3" rowspan="2" data-f="status" tabindex="0" style="position:relative"></td></tr><tr><td class="n">5</td></tr>
+  ${R.map(id=>`<tr id="l-${id}"${/^(cost|project|three)$/.test(id)?' class="sum"':""}><td class="n">${++n}</td><td class="e"></td><td class="d"><i></i><span></span></td><td class="a" data-f="${id}" tabindex="0"></td></tr>`).join("")}
+  <tr><td class="n">20</td><td colspan="3"></td></tr>
+  <tr><td class="n">21</td><td colspan="3"></td></tr></tbody>`;
+}
+const LEVEL=["All checks passed","Needs a closer look","Below the margin floor"];
+const inUse=j=>j===4||j===st.s.region;
+function drawSheet(){
+  $("sheet").innerHTML=`<thead><tr><th class="n"></th>${"ABCDEF".split("").map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody><tr><td class="n">1</td><td class="g">Role</td>${LOC.map(l=>`<td class="g">${l}</td>`).join("")}</tr>${ROLES.map((r,i)=>`<tr><td class="n">${i+2}</td><td>${r}</td>${LOC.map((l,j)=>`<td class="cell" data-j="${j}"><input id="rate-${i}-${j}" type="number" inputmode="numeric" min="0" max="5000" step="10" value="${st.rates[i][j]}" aria-label="${r}, ${l}, dollars a day"></td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+function showFx(){
+  const id=st.sel,f=ALL.find(x=>x[0]===id);
+  document.querySelectorAll(".sel").forEach(e=>e.classList.remove("sel"));
+  document.querySelector(`[data-f="${id}"]`)?.classList.add("sel");
+  if(f){$("ref").textContent=REF[id];$("fx").textContent=typeof f[2][0]==="number"?st.s[id]+(f[3]==="%"?"%":""):f[2][st.s[id]]}
+  else{const l=lines[id]||lines.total;$("ref").textContent=l.ref;$("fx").textContent=l.fx}
+}
+function draw(){
+  const s=st.s,q=price(s,st.rates),[okT,okW]=approve(s,q),c=CONTRACT[s.contract],only=s.contract===4;
+  $("total").textContent=usd(q.total);$("totL").textContent=only?"Project price":"Year one price";$("totW").textContent=`Delivered in about ${q.weeks} weeks`;
+  $("st").className="st s"+LEVEL.indexOf(okT);$("st").innerHTML=`<b>${okT}</b>${okW}`;
+  const plural=(n,w,p)=>`${n} ${n===1?w:p||w+"s"}`;
+  const D={ // label, based on, amount, formula
+   team:["Team",`${Math.round(q.days)} days of work`,q.team,"=SUMPRODUCT(days_by_role, day_rates)"],
+   travel:["Travel",s.visits?`${plural(s.visits,"visit")}, ${plural(s.people,"person","people")}, ${plural(s.nights,"night")}`:"No visits",q.travel,`=${REF.visits}*${REF.people}*(fare + hotel*${REF.nights} + meals*(${REF.nights}+0.5) + local_transport*(${REF.nights}+1))`],
+   setup:["Setup",s.setup===2?"Cloud and client servers":SETUP[s.setup].n,q.setup,`=XLOOKUP(${REF.setup}, setup_list, setup_cost)`],
+   support:["Support",s.support?`${plural(s.support,"month")}, ${s.cover?"24/7":"office hours"}`:"None",q.support,`=${REF.support}*XLOOKUP(${REF.cover}, cover_list, days_a_month)*engineer_rate`],
+   buffer:["Risk buffer",`${pc(SCOPE[s.scope].c)} for unknowns`,q.buffer,`=SUM(F6:F9)*XLOOKUP(${REF.scope}, clarity_list, buffer_rate)`],
+   finance:["Billing wait",`${BILL[s.bill].wait} days to get paid`,q.finance,"=SUM(F6:F10)*yearly_interest*days_waited/365"],
+   cost:["Project cost","",q.cost,"=SUM(F6:F11)"],
+   profit:["Margin",`${pc(MARGIN)} of project price`,q.profit,"=F14-F12"],
+   project:["Project price","",q.project,"=F12/(1-target_margin)"],
+   software:["Software",only?"No software fee":s.contract===3?"License and first-year upkeep":c.n,q.soft[0],only?"=0":s.contract===3?"=list_price*3 + list_price*3*20% + hosting":`=list_price*XLOOKUP(${REF.contract}, contract_list, term_factor)${s.contract?" + hosting":""}`],
+   off:["Discount",s.disc?`${s.disc}%, leaves ${Math.floor(q.margin*100+1e-6)}% project margin`:"None",-q.off,`=-(F14+F15)*${REF.disc}`],
+   y2:["Year two",only?"":"Software only",q.years[1],only?"=0":`=year_two_software*(1-${REF.disc})`],
+   y3:["Year three",only?"":"Software only",q.years[2],only?"=0":`=year_three_software*(1-${REF.disc})`],
+   three:["Three years","",q.three,"=D2+F17+F18"]};
+  const max=q.project+q.soft[0];lines={total:{ref:"D2",fx:"=F14+F15+F16"},status:{ref:"D4",fx:'=IF(project_margin<22%, "Below the margin floor", IF(OR(project_margin<30%, any_flag), "Needs a closer look", "All checks passed"))'}};
+  Object.entries(D).forEach(([id,[l,w,v,fx]],i)=>{
+    const tr=$("l-"+id),bar=tr.querySelector("i");lines[id]={ref:"F"+(6+i),fx};
+    tr.children[1].textContent=l;tr.querySelector("span").textContent=w;tr.children[3].textContent=usd(v+0||0);
+    const show=i<6||id==="profit"||id==="software";
+    bar.style.width=show?v/max*100+"%":"0";
+  });
+  for(const [id,,o] of ALL){const e=$(id);if(document.activeElement!==e)e.value=s[id];if(typeof o[0]==="number"){$(id+"-dn").disabled=s[id]<=o[0];$(id+"-up").disabled=s[id]>=o[1]}}
+  document.querySelectorAll("#sheet [data-j]").forEach(e=>e.classList.toggle("in",inUse(+e.dataset.j)));
+  $("mini").textContent=`${okT}: ${usd(q.total)}`;
+
+  $("gap").textContent=`Four estimators agree on the project cost but each adds their own margin. One wants the deal closed, another plays it safe, and the client could be quoted anything from ${k(q.hand[0])} to ${k(q.hand[3])}.`;
+  const all=[...q.hand,...q.rivals.map(r=>r[1]),q.total],a=Math.min(...all),b=Math.max(...all),x=v=>(v-a)/(b-a)*100;
+  const lanes=[["By hand","Each person's own margin",q.hand.map(v=>[v,""])],["Calculator","One rule for everyone",[[q.total,"y"]]],["Competitors","Sample market prices",q.rivals.map(r=>[r[1],"o"])]];
+  if(!$("scale").children.length)$("scale").innerHTML=lanes.map(([n,w,ds])=>`<div class="lane"><div>${n}<small>${w}</small></div><div class="trk">${ds.map(d=>`<div class="dot ${d[1]}"><i></i><span></span></div>`).join("")}</div></div>`).join("");
+  const dots=$("scale").querySelectorAll(".dot");
+  lanes.flatMap(l=>l[2]).forEach(([v,c],i)=>{dots[i].style.left=x(v)+"%";dots[i].lastElementChild.textContent=c==="y"?usd(v):k(v)});
+
+  if(!$("facts").children.length)$("facts").innerHTML=FACTS.map(([id,t,,,ind,smp],i)=>`<details id="how-${id}"${i?"":" open"}><summary><span>${t}</span><output></output></summary><div class="ex"><div><h3>In this quote</h3><ul></ul></div><div><h3>In the industry</h3>${ind}<p class="smp">${smp}</p></div></div></details>`).join("");
+  FACTS.forEach(([id,,val,rowsOf])=>{const e=$("how-"+id);e.querySelector("output").textContent=val(q,s);e.querySelector("ul").innerHTML=rowsOf(s,q).map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join("")});
+  drawTech(s,q);drawRivals(q);drawMail(s,q,okT,okW);drawFile(s,q,okT,okW,D);
+  showFx();
+}
+const row=(n,cells)=>`<tr><td class="n">${n}</td>${cells}</tr>`;
+function drawTech(s,q){
+  const w=q.w,x=SETUP[s.setup],L=[["Dashboards",`${s.dash} screens, 3 days each, 20% less after the fifth`,w.dash],["KPIs",`${s.kpi} at half a day each`,w.kpi],["Data sources",`${s.sources} at 3.5 days each`,w.src],["Installation",x.n,w.set],["Predictions or digital twin",s.type?TYPE[s.type].n:"Not needed",w.type],["Kickoff","Workshop and plan",DAYS.kickoff],["Testing","15% of the build",w.test],["Project management","12% of the work",w.pm]];
+  if(!$("adj")){$("effort").innerHTML=`<thead><tr><th class="n"></th><th>A</th><th class="hide">B</th><th style="width:150px">C</th></tr></thead><tbody></tbody><tbody><tr><td class="n">10</td><td><label for="adj">Tech lead's adjustment</label></td><td class="how hide">Priced at the data engineer rate</td><td class="cell"><div><input id="adj" type="number" inputmode="numeric" min="-5" max="40"><button type="button" data-a="-1" aria-label="Fewer days">−</button><button type="button" data-a="1" aria-label="More days">+</button></div></td></tr><tr class="sum"><td class="n">11</td><td>Total days</td><td class="hide" id="techW"></td><td id="techT"></td></tr></tbody>`}
+  $("effort").tBodies[0].innerHTML=row(1,'<td class="g">Work</td><td class="g hide">How it is sized</td><td class="g">Days</td>')+L.map(([a,b,c],i)=>row(i+2,`<td>${a}</td><td class="how hide">${b}</td><td>${D1(c)}</td>`)).join("");
+  if(document.activeElement!==$("adj"))$("adj").value=s.adj;
+  $("techT").textContent=D1(q.days);$("techW").textContent=`About ${q.weeks} weeks for the team`;
+}
+function drawRivals(q){
+  $("rivals").innerHTML=`<thead><tr><th class="n"></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>${row(1,'<td class="g">Competitor</td><td class="g">Estimate</td><td class="g">Compared with us</td>')}${q.rivals.map(([n,v],i)=>{const d=Math.round((v/q.total-1)*100);return row(i+2,`<td>Rival ${n}</td><td class="num">${usd(v)}</td><td>${d?Math.abs(d)+"% "+(d>0?"higher":"lower"):"About the same"}</td>`)}).join("")}</tbody>`;
+}
+const flag=(t,w)=>`<div class="flag s${LEVEL.indexOf(t)}"><b>${t}</b>${w}</div>`;
+function drawMail(s,q,t,w){
+  $("mail").innerHTML=`<dl><div><dt>To</dt><dd>Product lead</dd></div><div><dt>CC</dt><dd>Region head, ${LOC[s.region]}</dd></div><div><dt>Subject</dt><dd><b>Approval needed: ${TYPE[s.type].n}, ${LOC[s.region]}, ${usd(q.total)}</b></dd></div></dl>
+  <div><p><b>[Sample data, not a real quote]</b></p><p>Hi, a new quote is ready for your approval. The tech lead has verified the work and finance has checked the price.</p>
+  <ul>${[[s.contract===4?"Project price":"Year one price",usd(q.total)],...(s.contract===4?[]:[["Three-year total",usd(q.three)]]),["Scope",`${s.dash} dashboards, ${s.kpi} KPIs, ${s.sources} data sources`],["Contract",CONTRACT[s.contract].n],["Work",`${Math.round(q.days)} days, about ${q.weeks} weeks`],["Middle competitor",usd(q.rivals[1][1])]].map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul>
+  ${flag(t,w)}<p style="margin-top:14px">${st.ok?`Approved by the product lead on ${st.ok}.`:"Please approve it, or send it back to sales with changes."}</p></div>`;
+}
+function drawFile(s,q,t,w,D){
+  let n=0;const h=x=>row(++n,`<td class="g" colspan="2">${x}</td><td class="g hide"></td>`),l=(a,b,c,bold)=>row(++n,`<td>${a}</td><td class="how hide">${b}</td><td>${c}</td>`).replace("<tr>",bold?'<tr class="sum">':"<tr>");
+  const big=[["Team time",q.team],["Travel",q.travel],["Setup",q.setup],["Support",q.support],["The risk buffer",q.buffer]].sort((a,b)=>b[1]-a[1])[0],mid=Math.round((q.total/q.rivals[1][1]-1)*100);
+  const part=v=>q.total+q.off?Math.round(Math.abs(v)/(q.total+q.off)*100)+"% of full price":"";
+  const val=([id,,o,u])=>typeof o[0]==="number"?s[id]+(u==="%"?"%":""):o[s[id]];
+  $("file").innerHTML=`<thead><tr><th class="n"></th><th>A</th><th class="hide">B</th><th style="width:34%">C</th></tr></thead><tbody>`
+  +h("Sample data only, not a real quote")+h("Approval record")+l("Status","",st.ok?"Approved":"Waiting for approval")+l("Approved by","",st.ok?"Product lead":"Not yet")+l("Date approved","",st.ok||"Not yet")+l("On CC","","Region head, "+LOC[s.region])
+  +h("Price breakdown")+["team","travel","setup","support","buffer","finance","cost","profit","project","software","off"].map(id=>{const d=D[id];return l(d[0],/^(cost|project)$/.test(id)?"":[d[1],d[2]?part(d[2]):""].filter(Boolean).join(", "),usd(d[2]+0||0),/^(cost|project)$/.test(id))}).join("")
+  +l($("totL").textContent,"",usd(q.total),1)+(s.contract===4?"":l("Year two","Software only",usd(q.years[1]))+l("Year three","Software only",usd(q.years[2]))+l("Three-year total","",usd(q.three),1))
+  +h("Analysis")+[`${big[0]} is the largest cost, at ${Math.round(big[1]/q.cost*100)}% of the project cost.`,mid?`The price is ${Math.abs(mid)}% ${mid<0?"below":"above"} the middle competitor.`:"The price matches the middle competitor.",`${t}. ${w}`,...(s.adj?[`The tech lead ${s.adj>0?"added":"removed"} ${Math.abs(s.adj)} day${Math.abs(s.adj)===1?"":"s"}.`]:[])].map(x=>row(++n,`<td class="wide" colspan="2">${x}</td><td class="hide"></td>`)).join("")
+  +h("What the client asked for")+ALL.map(f=>l(f[1],"",val(f))).join("")+"</tbody>";
+}
+function drawSteps(){
+  $("steps").innerHTML||($("steps").innerHTML=STEPS.map(([id,a,b],i)=>`<li>${i?'<em class="tip"></em>':""}<button type="button" data-s="${i}"><i></i><b>${a}</b><span>${b}</span></button></li>`).join(""));
+  [...$("steps").children].forEach((li,i)=>{const b=li.querySelector("button"),done=i===3?!!st.ok:i===4?!!st.ok&&st.reach===4:i<st.reach;
+    li.classList.toggle("in",i<=st.reach);b.classList.toggle("done",done);b.querySelector("i").textContent=done&&i!==st.step?"✓":i+1;
+    if(i===st.step)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+  const [,,,txt,btn]=STEPS[st.step],wait=st.step===4&&!st.ok;
+  $("nowT").innerHTML=wait?"<b>Not approved yet.</b> The final file is a draft until the product lead signs off.":txt;
+  $("nowB").innerHTML=(st.step===3&&!st.ok?'<button type="button" class="back" id="sendBack">Send back to sales</button>':"")+`<button type="button" class="go" id="next">${wait?"Go to approval":st.step===3&&st.ok?"Open the final file":btn}</button>`;
+}
+const stamp=()=>new Date().toLocaleString("en-US",{month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+function edited(){st.ok=null;st.reach=Math.min(st.reach,st.step)}
+function show(t){
+  for(const [id] of TABS){$("p-"+id).hidden=id!==t;$("t-"+id).setAttribute("aria-selected",id===t);$("t-"+id).tabIndex=id===t?0:-1}
+  document.querySelector(".fx").hidden=t!=="quote";
+  const i=STEPS.findIndex(x=>x[0]===t);if(i>=0){st.step=i;st.reach=Math.max(st.reach,i)}
+  document.querySelector(".now").hidden=i<0;drawSteps();
+  const tb=document.querySelector(".tabs"),on=$("t-"+t);tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith("how-")&&$(h)){show("method");$(h).open=true;$(h).scrollIntoView();return}
+  show(TABS.some(t=>t[0]===h)?h:"quote");
+}
+function go(h){if(location.hash==="#"+h)route();else location.hash=h}
+function summary(){
+  const s=st.s,q=price(s,st.rates),L=[`Quote: ${TYPE[s.type].n}, ${LOC[s.region]}`,`${s.contract===4?"Project price":"Year one price"}: ${usd(q.total)}`];
+  if(s.contract!==4)L.push(`Three-year total: ${usd(q.three)}`,`Contract: ${CONTRACT[s.contract].n}`);
+  return[...L,`Work: ${Math.round(q.days)} days, about ${q.weeks} weeks`,`Dashboards: ${s.dash}`,`KPIs: ${s.kpi}`,`Data sources: ${s.sources}`,`Runs on: ${SETUP[s.setup].n}`,
+   `Site visits: ${s.visits}${s.visits?` (${s.people} people, ${s.nights} nights, ${FARE[s.trip].n.toLowerCase()})`:""}`,`Support: ${s.support} months, ${COVER[s.cover].n}`,`Project billing: ${BILL[s.bill].n}`,`Discount: ${s.disc}%`,`Check: ${approve(s,q)[0]}`,`Approval: ${st.ok?"product lead, "+st.ok:"waiting"}`,"Sample data only, not a real quote"].join("\n");
+}
+function start(d){
+  if(d&&d.s&&d.rates&&"dash" in d.s)st={sel:"total",step:0,reach:0,ok:null,...d,s:{adj:0,...d.s}};
+  $("pick").innerHTML=SAMPLES.map((x,i)=>`<option value="${i}"${i===st.pick?" selected":""}>${x.n}</option>`).join("");
+  $("ask").innerHTML=SAMPLES[st.pick].q;
+  drawInputs();drawQuoteShell();drawSheet();draw();drawSteps();
+}
+document.querySelector(".tabs").innerHTML=TABS.map(([id,l],i)=>(i===5?'<span class="gap"></span>':"")+`<button type="button" role="tab" id="t-${id}" aria-controls="p-${id}">${l}</button>`).join("");
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.id.slice(2))});
+document.querySelector(".tabs").addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=TABS.findIndex(t=>"t-"+t[0]===document.activeElement.id),n=TABS[(i+d+TABS.length)%TABS.length][0];go(n);$("t-"+n).focus()});
+const load=i=>{st.pick=i;$("pick").value=i;st.s=fresh(i);st.sel="total";st.ok=null;st.step=st.reach=0;$("ask").innerHTML=SAMPLES[i].q;draw();drawSteps()};
+$("pick").addEventListener("change",e=>load(+e.target.value));
+$("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(STEPS[+b.dataset.s][0])});
+$("nowB").addEventListener("click",e=>{
+  if(e.target.id==="sendBack"){st.reach=0;go("quote")}
+  if(e.target.id!=="next")return;
+  if(st.step===3&&!st.ok){st.ok=stamp();draw()}
+  if(st.step===4){if(!st.ok){go("approve");return}load((st.pick+1)%SAMPLES.length);go("quote")}else go(STEPS[st.step+1][0]);
+  if($("book").getBoundingClientRect().top<0)$("steps").scrollIntoView();
+  $("next").focus({preventScroll:true})});
+const adj=v=>{if(!Number.isFinite(v))return;st.s.adj=Math.min(40,Math.max(-5,Math.round(v)));edited();draw();drawSteps()};
+$("effort").addEventListener("input",e=>{if(e.target.id==="adj"&&e.target.value!==""&&e.target.value!=="-")adj(+e.target.value)});
+$("effort").addEventListener("focusout",e=>{if(e.target.id==="adj")e.target.value=st.s.adj});
+$("effort").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)adj(st.s.adj+ +b.dataset.a)});
+const L=$("left");
+const put=(id,v)=>{const o=ALL.find(f=>f[0]===id)[2];if(typeof o[0]==="number"){if(!Number.isFinite(v))return;v=Math.min(o[1],Math.max(o[0],Math.round(v)))}st.s[id]=v;st.sel=id;edited();draw();drawSteps()};
+L.addEventListener("input",e=>{if(e.target.value!=="")put(e.target.id,+e.target.value)});
+L.addEventListener("focusout",e=>{if(e.target.id in st.s)e.target.value=st.s[e.target.id]});
+L.addEventListener("focusin",e=>{if(e.target.id in st.s){st.sel=e.target.id;showFx()}});
+L.addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b)put(b.dataset.n,st.s[b.dataset.n]+ +b.dataset.d)});
+const pickCell=e=>{const c=e.target.closest("[data-f]");if(c){st.sel=c.dataset.f;showFx()}};
+$("right").addEventListener("click",pickCell);$("right").addEventListener("focusin",pickCell);
+$("why").addEventListener("click",()=>{const m={total:"margin",status:"margin",cost:"margin",profit:"margin",project:"margin",off:"margin",y2:"software",y3:"software",three:"software"};go("how-"+(HOWFOR[st.sel]||m[st.sel]||st.sel))});
+$("sheet").addEventListener("input",e=>{const m=e.target.id.match(/^rate-(\d)-(\d)$/),v=+e.target.value;if(m&&e.target.value!==""&&v>=0&&v<=5000){st.rates[m[1]][m[2]]=v;st.ok=null;draw();drawSteps()}});
+$("sheet").addEventListener("change",e=>{const m=e.target.id.match(/^rate-(\d)-(\d)$/);if(m)e.target.value=st.rates[m[1]][m[2]]});
+$("reset").addEventListener("click",()=>{st.rates=RATES.map(r=>[...r]);st.ok=null;drawSheet();draw();drawSteps()});
+$("copy").addEventListener("click",async()=>{
+  let ok=true;try{await navigator.clipboard.writeText(summary())}catch{ok=false}
+  $("copy").textContent=ok?"Quote copied":"Copying is blocked here";clearTimeout(timer);timer=setTimeout(()=>$("copy").textContent="Copy quote",2200)});
+start();
+route();addEventListener("hashchange",route);
+window.QC={price,approve,SAMPLES,RATES};
+}
+</script>
+</body>
+</html>
