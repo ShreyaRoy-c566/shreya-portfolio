@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From last to second: a Markstrat turnaround</title>
+<meta name="claude:search" content="An interactive, animated slide deck about a team marketing strategy simulation where a firm climbs from last to second place. A live market-share strip at the top advances as you click through. Viewers drag budget sliders, watch a product move on a positioning map, and play a period-by-period share chart. Dark navy design with a blue accent and a distinct color for each competing team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#0b1120; --ink:#f1f5f9; --soft:#a3b1c6; --rule:#1f2a3d; --mist:#111a2e; --card:#111a2e;
+  --blue:#60a5fa; --teal:#2dd4bf; --amber:#fbbf24; --pink:#f472b6; --violet:#a78bfa; --orange:#fb923c;
+  --nimbus:#60a5fa; --nimbus-2:rgba(96,165,250,.28); --rival:#475569; --ochre:#fbbf24; --red:#f87171;
+  --f:'Inter',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;background:radial-gradient(1200px 700px at 100% 0%,rgba(59,130,246,.16),transparent 60%) fixed, radial-gradient(900px 600px at 0% 100%,rgba(45,212,191,.10),transparent 60%) fixed, var(--paper);color:var(--ink);font-family:var(--f);overflow:hidden}
+body{-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+.figs strong,.rank,.board,.meter em,.tick,.period,.count,.sl output,.title-meta strong,svg text{font-variant-numeric:tabular-nums}
+.hl{color:var(--nimbus)}
+.figs div:nth-child(1) strong{color:var(--blue)}.figs div:nth-child(2) strong{color:var(--teal)}.figs div:nth-child(3) strong{color:var(--amber)}.figs div:nth-child(4) strong{color:var(--pink)}
+.symptom:nth-child(3){border-color:var(--violet)}
+:focus-visible{outline:2px solid var(--nimbus);outline-offset:3px;border-radius:6px}
+
+header{position:fixed;inset:0 0 auto 0;z-index:20}
+.bar{display:flex;align-items:baseline;justify-content:space-between;padding:18px 5vw 0;font-size:15px;color:var(--soft)}
+.bar strong{color:var(--ink);font-weight:700}
+.period{font-weight:600;color:var(--ink)}
+.period span{color:var(--nimbus)}
+.strip{position:relative;height:78px;margin:6px 5vw 0;border-bottom:1px solid var(--rule)}
+.tick{position:absolute;bottom:-18px;font-size:12px;color:#64748b;transform:translateX(-50%)}
+.firm{position:absolute;bottom:0;transform:translateX(-50%);transition:left 1.1s cubic-bezier(.65,0,.25,1);display:flex;flex-direction:column;align-items:center}
+.firm i{display:block;width:2px;background:var(--c,var(--rival));opacity:.8;transition:height 1.1s cubic-bezier(.65,0,.25,1)}
+.firm b{font-size:12px;font-weight:600;color:var(--c,#94a3b8);margin-bottom:4px;white-space:nowrap}
+.firm.me i{background:var(--nimbus);width:3px}
+.firm.me b{color:var(--nimbus);font-weight:800;font-size:13px}
+.firm.me::after{content:"";position:absolute;bottom:-5px;width:10px;height:10px;border-radius:50%;background:var(--nimbus);box-shadow:0 0 0 5px var(--nimbus-2)}
+
+.slide{position:absolute;inset:0;padding:178px 5vw 130px;display:flex;flex-direction:column;justify-content:center;visibility:hidden;opacity:0;transition:opacity .5s ease,visibility 0s .5s}
+.slide.on{visibility:visible;opacity:1;transition:opacity .5s ease .15s,visibility 0s}
+.slide > *{max-width:1240px}
+h1{font-size:clamp(56px,8.6vw,128px);font-weight:800;letter-spacing:-.035em;line-height:1}
+h2{font-size:clamp(36px,4.6vw,66px);font-weight:700;letter-spacing:-.03em;line-height:1.08;max-width:22ch}
+.lede{font-size:clamp(18px,1.6vw,23px);line-height:1.55;color:var(--soft);max-width:58ch;margin-top:20px}
+.small{font-size:14px;color:#7c8aa0;margin-top:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:5vw;align-items:center;margin-top:36px}
+
+.up{transform:translateY(18px);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.slide.on .up{transform:none;opacity:1}
+.slide.on .d1{transition-delay:.25s}.slide.on .d2{transition-delay:.4s}.slide.on .d3{transition-delay:.55s}
+
+.title-meta{display:flex;gap:34px;margin-top:44px;flex-wrap:wrap}
+.title-meta div{font-size:17px;color:var(--soft)}
+.title-meta strong{display:block;font-size:40px;font-weight:700;color:var(--ink);letter-spacing:-.03em}
+
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:1px solid #334155}
+.figs div{padding:20px 24px 0 0}
+.figs strong{display:block;font-size:clamp(52px,6vw,90px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.figs span{display:block;font-size:17px;color:var(--soft);margin-top:10px;line-height:1.45;max-width:24ch}
+
+.symptoms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw;margin-top:48px}
+.symptom{border-left:3px solid var(--rival);padding-left:18px}
+.symptom h3{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.symptom p{color:var(--soft);font-size:18px;line-height:1.5;margin-top:8px}
+.symptom.s1{border-color:var(--red)}.symptom.s2{border-color:var(--ochre)}
+
+.sl{margin-bottom:24px}
+.sl label{display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin-bottom:10px}
+.sl label output{color:var(--nimbus);font-weight:800}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:var(--rule);outline-offset:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--paper);border:3px solid var(--nimbus);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid var(--nimbus);cursor:grab}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.presets button{font-size:15px;font-weight:600;border:1.5px solid #334155;background:transparent;border-radius:999px;padding:9px 16px;min-height:40px;cursor:pointer;transition:background .2s,color .2s}
+.presets button:hover,.presets button.on{background:var(--nimbus);border-color:var(--nimbus);color:#0b1120}
+.out{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:26px}
+.out h3{font-size:15px;font-weight:600;color:var(--soft)}
+.meter{display:grid;grid-template-columns:140px minmax(0,1fr) 36px;gap:14px;align-items:center;margin-top:16px;font-size:17px}
+.meter .t{height:10px;background:#1e293b;border-radius:10px;overflow:hidden}
+.meter .f{height:100%;width:0;background:var(--nimbus);border-radius:10px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.meter.risk .f{background:var(--ochre)}
+.meter em{font-style:normal;font-weight:700;text-align:right}
+.verdict{margin-top:22px;font-size:17px;line-height:1.5;padding-top:18px;border-top:1px solid var(--rule)}
+.verdict strong{display:block;font-size:23px;letter-spacing:-.02em;margin-bottom:4px}
+.verdict.good strong{color:var(--nimbus)}.verdict.warn strong{color:var(--ochre)}.verdict.bad strong{color:var(--red)}
+
+.toggle{display:inline-flex;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px}
+.toggle button{border:0;background:transparent;font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:40px;transition:background .3s,color .3s}
+.toggle button.on{background:var(--nimbus);color:#0b1120}
+.story h3{font-size:28px;font-weight:800;letter-spacing:-.025em;margin-top:22px}
+.story p{color:var(--soft);font-size:18px;line-height:1.55;margin-top:10px;max-width:46ch}
+svg text{font-family:var(--f)}
+#prod,#prodLbl,#trail{transition:all 1.6s cubic-bezier(.65,0,.25,1)}
+
+.line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.steps-p{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.steps-p button{width:44px;height:44px;border-radius:50%;border:1.5px solid #334155;background:transparent;font-weight:700;font-size:14px;cursor:pointer;transition:all .25s}
+.steps-p button.on{background:var(--nimbus);border-color:var(--nimbus);color:#0b1120}
+.steps-p .play{width:auto;border-radius:999px;padding:0 18px;border-color:var(--teal);color:var(--teal)}
+.plog .pn{font-size:15px;font-weight:600;color:var(--nimbus)}
+.plog h3{font-size:28px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-top:6px}
+.plog p{color:var(--soft);font-size:18px;line-height:1.55;margin-top:10px}
+.board{margin-top:20px;border-top:1px solid #334155}
+.board div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--rule);font-size:17px;color:var(--soft)}
+.board .me{color:var(--nimbus);font-weight:800}
+
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:56px;position:relative}
+.loop::before{content:"";position:absolute;top:23px;left:22px;right:22px;height:2px;background:var(--rule)}
+.loop .prog{position:absolute;top:23px;left:24px;height:2px;background:linear-gradient(90deg,var(--blue),var(--teal),var(--amber),var(--pink));width:0;transition:width 2.4s cubic-bezier(.65,0,.25,1) .3s}
+.slide.on .loop .prog{width:calc(100% - 44px)}
+.stp{position:relative;padding-right:28px}
+.stp .n{width:48px;height:48px;border-radius:50%;background:var(--paper);border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-weight:800;font-size:16px;position:relative;z-index:1}
+.stp h3{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:20px}
+.stp p{color:var(--soft);font-size:18px;line-height:1.5;margin-top:8px}
+
+.result{display:flex;align-items:flex-end;gap:5vw;flex-wrap:wrap}
+.rank{font-size:clamp(120px,19vw,270px);font-weight:800;letter-spacing:-.05em;line-height:.85}
+.rank sup{font-size:.3em;letter-spacing:0;vertical-align:top;position:relative;top:.3em;margin-left:.16em;font-weight:700}
+.rank.was{color:#334155}
+.rank.now{color:var(--nimbus)}
+.rlab{font-size:19px;color:var(--soft);margin-bottom:16px;font-weight:500}
+.mover{font-size:clamp(40px,6vw,90px);color:var(--rival);font-weight:300;padding-bottom:.4em}
+
+.lessons{margin-top:36px;max-width:900px}
+.lesson{display:grid;grid-template-columns:56px minmax(0,1fr);padding:22px 0;border-top:1px solid var(--rule)}
+.lesson .n{font-weight:800;color:var(--c);font-size:28px}
+.lesson h3{font-size:28px;font-weight:800;letter-spacing:-.025em}
+.lesson p{color:var(--soft);margin-top:6px;line-height:1.55;font-size:18px}
+
+.explain{position:fixed;left:5vw;right:5vw;bottom:22px;z-index:25;display:flex;gap:24px;align-items:center}
+.etxt{flex:1;background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--nimbus);color:#cbd5e1;border-radius:16px;padding:16px 22px;font-size:16.5px;line-height:1.55;min-height:76px;display:flex;align-items:center}
+.etxt span.w{display:block}
+.etxt strong{color:#fff}
+.caret{display:inline-block;width:2px;height:1em;background:#93c5fd;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.nav{display:flex;gap:10px;align-items:center}
+.nav button{width:56px;height:56px;border-radius:50%;border:1.5px solid #334155;background:transparent;font-size:20px;cursor:pointer;transition:background .2s,color .2s}
+.nav button.next{background:var(--nimbus);border-color:var(--nimbus);color:#0b1120}
+.nav button:hover{background:#93c5fd;border-color:#93c5fd;color:#0b1120}
+.count{font-size:14px;color:var(--soft);min-width:44px;text-align:center;font-weight:600}
+
+@media (max-height:780px) and (min-width:901px){
+  .slide{padding-top:172px;padding-bottom:108px}
+  h1{font-size:clamp(52px,7.4vw,104px)}h2{font-size:clamp(32px,3.6vw,50px)}.lede{font-size:19px}
+  .stp p,.symptom p,.story p,.plog p,.lesson p{font-size:16.5px}.lesson{padding:16px 0}.rank{font-size:clamp(110px,16vw,210px)}
+  .split{margin-top:20px}.figs,.symptoms{margin-top:30px}.loop{margin-top:36px}
+  #chart{max-height:250px}.steps-p button{width:38px;height:38px}
+  .etxt{min-height:64px;padding:12px 18px;font-size:14px}.nav button{width:48px;height:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:900px){
+  .slide{padding:140px 20px 270px;justify-content:flex-start;overflow-y:auto}
+  .split,.symptoms,.loop{grid-template-columns:minmax(0,1fr)}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .loop{gap:28px}.loop::before,.loop .prog{display:none}
+  .explain{flex-direction:column;align-items:stretch;gap:10px;left:14px;right:14px;bottom:14px}
+  .nav{justify-content:space-between}
+  .firm b{display:none}.firm.me b{display:block}
+  .bar > div:first-child{display:none}
+  header{background:rgba(11,17,32,.92);backdrop-filter:blur(8px)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><div><strong>Shreya Roy</strong> &nbsp; Markstrat strategy simulation</div><div class="period" id="period"></div></div>
+  <div class="strip" id="strip" aria-label="Live market share of all six firms"></div>
+</header>
+
+<main id="deck">
+
+<section class="slide" data-p="1" data-explain="<strong>What this is:</strong> a 7-period MBA strategy simulation where my team ran a firm against five rival teams. The strip at the top is the market. Each click moves time forward, so you can watch our firm, Nimbus, climb from last to second.">
+  <h1 class="up">From <span class="hl">last</span><br>to <span class="hl">second.</span></h1>
+  <p class="lede up d1">How my MBA team turned around a failing firm in Markstrat by forecasting demand, betting on R&amp;D, and matching production to what the market would buy.</p>
+  <div class="title-meta up d2">
+    <div><strong>7</strong>periods of decisions</div>
+    <div><strong>6</strong>competing firms</div>
+    <div><strong>Fall 2024</strong>UC Riverside MBA</div>
+  </div>
+</section>
+
+<section class="slide" data-p="1" data-explain="<strong>The playing field:</strong> Markstrat simulates a whole consumer market. Every team runs one firm and makes the decisions a real company makes. Results come back each period, so every choice compounds into the next.">
+  <h2 class="up">A simulated market with real trade-offs.</h2>
+  <p class="lede up d1">Each team ran one firm selling a product called the Sonite to five consumer segments. Every period we submitted decisions, the simulation played out the year, and we got back sales, share, and profit.</p>
+  <div class="figs up d2">
+    <div><strong data-count="6">6</strong><span>firms, each run by a student team</span></div>
+    <div><strong data-count="7">7</strong><span>periods, each one a year of results</span></div>
+    <div><strong data-count="5">5</strong><span>segments: Buffs, Singles, Professionals, High Earners, Others</span></div>
+    <div><strong data-count="4">4</strong><span>levers: R&amp;D, advertising, sales force, production</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="1" data-explain="<strong>Where we started:</strong> Nimbus sat in last place. Before spending a dollar, we bought research to find out why. Three problems came back, and each one shaped a later decision.">
+  <h2 class="up">Nimbus started in last place. First, we found out why.</h2>
+  <div class="symptoms up d1">
+    <div class="symptom s1"><h3>Nobody's first choice</h3><p>Our product sat between segments: good enough for many buyers, the favorite of none.</p></div>
+    <div class="symptom s2"><h3>Too much stock</h3><p>Production ran ahead of real demand, tying up budget in units that didn't sell.</p></div>
+    <div class="symptom"><h3>Ads spread thin</h3><p>Ad money was split evenly instead of aimed at the segments that could grow.</p></div>
+  </div>
+  <p class="small up d2">Team names and the diagnosis are reconstructed for this story. The final ranking is real.</p>
+</section>
+
+<section class="slide" data-p="2" data-explain="<strong>Try it yourself:</strong> drag the sliders. Every period we had one fixed budget, so money for R&amp;D was money taken from ads or production. Pick a preset to compare our mix with the common mistakes.">
+  <h2 class="up">One budget, four levers pulling against each other.</h2>
+  <div class="split">
+    <div class="up d1">
+      <div class="sl"><label for="sR">R&amp;D <output id="vR"></output></label><input type="range" id="sR" min="0" max="100" value="35"></div>
+      <div class="sl"><label for="sA">Advertising <output id="vA"></output></label><input type="range" id="sA" min="0" max="100" value="25"></div>
+      <div class="sl"><label for="sS">Sales force <output id="vS"></output></label><input type="range" id="sS" min="0" max="100" value="15"></div>
+      <div class="sl"><label for="sP">Production <output id="vP"></output></label><input type="range" id="sP" min="0" max="100" value="25"></div>
+      <div class="presets"><button data-preset="35,25,15,25" class="on">Our mix</button><button data-preset="5,45,20,30">Ad-heavy</button><button data-preset="10,15,10,65">Overproduce</button><button data-preset="25,25,25,25">Even split</button></div>
+    </div>
+    <div class="out up d2">
+      <h3>What this mix tends to do over three periods</h3>
+      <div class="meter"><span>Product fit</span><div class="t"><div class="f" id="oFit"></div></div><em id="tFit"></em></div>
+      <div class="meter"><span>Awareness</span><div class="t"><div class="f" id="oAw"></div></div><em id="tAw"></em></div>
+      <div class="meter"><span>Profit now</span><div class="t"><div class="f" id="oPr"></div></div><em id="tPr"></em></div>
+      <div class="meter risk"><span>Unsold stock</span><div class="t"><div class="f" id="oInv"></div></div><em id="tInv"></em></div>
+      <div class="verdict" id="verdict"></div>
+      <p class="small">A simplified teaching model, not the simulation's real engine.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="3" data-explain="<strong>The big bet:</strong> research showed Professionals and High Earners were growing and under-served. We funded an expensive R&amp;D project to redesign our product for them. Switch between before and after to see the move.">
+  <h2 class="up">We bet on R&amp;D and moved the product.</h2>
+  <div class="split">
+    <div class="up d1"><svg viewBox="0 0 520 360" width="100%" id="map" role="img" aria-label="Positioning map of segments and our product"></svg></div>
+    <div class="story up d2">
+      <div class="toggle"><button id="mBefore" class="on">Before, period 2</button><button id="mAfter">After, period 5</button></div>
+      <div id="mapTxt"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="7" data-explain="<strong>The climb, period by period:</strong> press Play or pick a period. Each step shows what we changed and how the leaderboard moved. Share held flat in period 3 while R&amp;D cost us profit, then the redesign paid off.">
+  <h2 class="up">Seven periods, one steady climb.</h2>
+  <div class="split" style="align-items:start">
+    <div class="up d1">
+      <svg viewBox="0 0 560 300" width="100%" id="chart" role="img" aria-label="Market share by period for six firms"></svg>
+      <div class="steps-p" id="periods"></div>
+      <p class="small">Market share by period. The path is illustrative; the start and finish ranks are real.</p>
+    </div>
+    <div class="plog up d2" id="plog"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="7" data-explain="<strong>How we worked:</strong> every period we ran the same four steps. It's the loop behind real demand planning and operations: read the data, forecast, decide, then compare results to the plan.">
+  <h2 class="up">The same four steps, every period.</h2>
+  <div class="loop up d1">
+    <div class="prog"></div>
+    <div class="stp" style="--c:var(--blue)"><div class="n">1</div><h3>Read</h3><p>Buy the right research on segment size, preferences, and competitor moves instead of guessing.</p></div>
+    <div class="stp" style="--c:var(--teal)"><div class="n">2</div><h3>Forecast</h3><p>Estimate units per segment so production matches what will actually sell.</p></div>
+    <div class="stp" style="--c:var(--amber)"><div class="n">3</div><h3>Decide</h3><p>Split the budget across R&amp;D, ads, sales force, and production as one plan.</p></div>
+    <div class="stp" style="--c:var(--pink)"><div class="n">4</div><h3>Review</h3><p>Compare results to the forecast, find the gap, and adjust next period.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-p="7" data-explain="<strong>The outcome:</strong> from the bottom of the leaderboard to second place by the final period. We didn't outspend anyone. We fixed product fit first and kept production in line with demand.">
+  <div class="result">
+    <div class="up"><div class="rlab">Rank after period 1</div><div class="rank was">6<sup>th</sup></div></div>
+    <div class="mover up d1">to</div>
+    <div class="up d2"><div class="rlab">Final rank, of 6 firms</div><div class="rank now">2<sup>nd</sup></div></div>
+  </div>
+</section>
+
+<section class="slide" data-p="7" data-explain="<strong>Why it matters:</strong> these three habits carry straight into operations, supply chain, and marketing work. Use the left arrow to revisit any slide.">
+  <h2 class="up">Three habits I still use.</h2>
+  <div class="lessons up d1">
+    <div class="lesson" style="--c:var(--blue)"><div class="n">1</div><div><h3>Forecast before you produce.</h3><p>Overproduction quietly ate our budget. Matching output to forecast demand freed cash for growth.</p></div></div>
+    <div class="lesson" style="--c:var(--teal)"><div class="n">2</div><div><h3>Fix the product before you scale spend.</h3><p>More ads on the wrong product didn't help. Repositioning first made every later dollar work harder.</p></div></div>
+    <div class="lesson" style="--c:var(--amber)"><div class="n">3</div><div><h3>Accept a dip for a long-term gain.</h3><p>R&amp;D hurt profit for a period, then drove the climb. A good plan survives one bad quarter.</p></div></div>
+  </div>
+</section>
+
+</main>
+
+<div class="explain">
+  <div class="etxt" id="etxt" aria-live="polite"></div>
+  <div class="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span class="count" id="count"></span><button id="next" class="next" aria-label="Next slide">&#8594;</button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const slides=[...document.querySelectorAll('.slide')];
+const FIRMS={Nimbus:[6,7,7,11,15,19,22],'Market Movers':[24,25,26,26,25,24,24],'Bluebird':[20,19,18,17,17,17,17],'Red Rocket':[18,18,17,16,15,15,14],'Trendsetters':[17,16,17,16,15,13,12],'Sonic Labs':[15,15,15,14,13,11,10]};
+const MAX=28;
+const COL={Nimbus:'#60a5fa','Market Movers':'#f472b6',Bluebird:'#2dd4bf','Red Rocket':'#fb923c',Trendsetters:'#a78bfa','Sonic Labs':'#facc15'};
+const sid=f=>f.replace(/\W/g,'');
+const ord=n=>n+(n>10&&n<14?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+
+const strip=$('strip');
+strip.innerHTML=[0,7,14,21,28].map(g=>`<span class="tick" style="left:${g/MAX*100}%">${g}%</span>`).join('')+
+  Object.keys(FIRMS).map(f=>`<div class="firm${f==='Nimbus'?' me':''}" id="f-${sid(f)}" style="--c:${COL[f]}"><b>${f}</b><i></i></div>`).join('');
+function market(p){
+  Object.entries(FIRMS).forEach(([f,v])=>{
+    const el=$('f-'+sid(f)); el.style.left=(v[p-1]/MAX*100)+'%';
+    const ri=Object.entries(FIRMS).sort((a,b)=>b[1][p-1]-a[1][p-1]).findIndex(e=>e[0]===f);
+    el.querySelector('i').style.height=(f==='Nimbus'?26:[10,28,46][ri%3])+'px';
+  });
+  const rank=Object.values(FIRMS).map(v=>v[p-1]).sort((a,b)=>b-a).indexOf(FIRMS.Nimbus[p-1])+1;
+  $('period').innerHTML=`Period ${p} of 7 &nbsp; Nimbus is <span>${ord(rank)}</span>`;
+}
+
+let typeT=null;
+function typeOut(html){
+  clearInterval(typeT); const el=$('etxt');
+  const tmp=document.createElement('div'); tmp.innerHTML=html; const plain=tmp.textContent; let i=0;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML='<span class="w">'+html+'</span>';return;}
+  typeT=setInterval(()=>{i+=3; el.innerHTML='<span class="w">'+plain.slice(0,i)+'<span class="caret"></span></span>'; if(i>=plain.length){clearInterval(typeT); el.innerHTML='<span class="w">'+html+'</span>';}},14);
+}
+function countUp(s){
+  s.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count;let n=0;el.textContent='0';const t=setInterval(()=>{el.textContent=++n;if(n>=end)clearInterval(t)},700/end)});
+}
+
+let cur=-1;
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n)); if(n===cur) return;
+  if(cur>=0) slides[cur].classList.remove('on');
+  cur=n; const s=slides[cur]; s.classList.add('on');
+  $('count').textContent=`${cur+1} / ${slides.length}`;
+  market(+s.dataset.p); typeOut(s.dataset.explain); countUp(s);
+  if(s.querySelector('#map')) setMap(false);
+  if(s.querySelector('#chart')) setPeriod(1);
+  if(s.querySelector('#sR')) updateAlloc();
+}
+$('next').onclick=()=>go(cur+1); $('prev').onclick=()=>go(cur-1);
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+});
+let tx=null;
+addEventListener('touchstart',e=>{tx=e.target.tagName==='INPUT'?null:e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>70)go(cur+(d<0?1:-1));tx=null});
+
+const K=['R','A','S','P'], sl=Object.fromEntries(K.map(k=>[k,$('s'+k)]));
+function norm(ch){
+  const v=Object.fromEntries(K.map(k=>[k,+sl[k].value])), others=K.filter(k=>k!==ch), rest=100-v[ch];
+  const sum=others.reduce((a,k)=>a+v[k],0)||1; let acc=0;
+  others.forEach((k,i)=>{const nv=i<others.length-1?Math.round(v[k]/sum*rest):rest-acc;acc+=nv;sl[k].value=Math.max(0,nv)});
+}
+function meter(id,val){$('o'+id).style.width=val+'%';$('t'+id).textContent=Math.round(val)}
+function updateAlloc(){
+  const [R,A,S,P]=K.map(k=>+sl[k].value);
+  K.forEach(k=>$('v'+k).textContent=sl[k].value+'%');
+  const fit=Math.min(100,R*2.1+10), aw=Math.min(100,A*1.6+S*.9+5);
+  const prof=Math.max(5,Math.min(100,90-R*1.1+A*.3+Math.min(P,30)*.6-Math.max(0,P-35)*1.4));
+  const inv=Math.min(100,Math.max(0,(P-28)*2.6+(fit<45?20:0)));
+  meter('Fit',fit);meter('Aw',aw);meter('Pr',prof);meter('Inv',inv);
+  let c='',h='',t='';
+  if(P>45){c='bad';h='Warehouses fill up.';t='Units pile up that nobody wants to buy. This was our period 1 mistake.'}
+  else if(R<12){c='warn';h='Loud, but still the wrong product.';t='Ads raise awareness, but buyers still pick rivals with a better fit.'}
+  else if(R>=28&&R<=45&&P<=32){c='good';h='Close to the mix that worked.';t='Profit dips at first while R&D builds what the growing segments want.'}
+  else if(R>55){c='warn';h='Great product, nobody hears about it.';t='The redesign lands with no awareness and too little stock to sell.'}
+  else {h='Safe, but stuck.';t='An even split holds position. It rarely climbs.'}
+  const v=$('verdict'); v.className='verdict '+c; v.innerHTML=`<strong>${h}</strong>${t}`;
+}
+K.forEach(k=>sl[k].addEventListener('input',()=>{norm(k);updateAlloc();document.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('on'))}));
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  b.dataset.preset.split(',').forEach((v,i)=>sl[K[i]].value=v);updateAlloc();
+});
+
+const SEG=[{n:'Buffs',x:440,y:220,r:36,c:'#fb923c'},{n:'Singles',x:170,y:270,r:40,c:'#f472b6'},{n:'Professionals',x:450,y:90,r:46,c:'#2dd4bf'},{n:'High Earners',x:270,y:70,r:42,c:'#a78bfa'},{n:'Others',x:95,y:170,r:32,c:'#94a3b8'}];
+$('map').innerHTML=`<line x1="40" y1="320" x2="510" y2="320" stroke="#334155"/><line x1="40" y1="12" x2="40" y2="320" stroke="#334155"/>
+<text x="510" y="344" text-anchor="end" font-size="13" fill="#94a3b8">Higher performance</text>
+<text x="52" y="22" font-size="13" fill="#94a3b8">Higher price</text>
+${SEG.map(s=>`<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="${s.c}" fill-opacity=".16" stroke="${s.c}" stroke-opacity=".5"/><text x="${s.x}" y="${s.y+5}" text-anchor="middle" font-size="14" font-weight="600" fill="${s.c}">${s.n}</text>`).join('')}
+<line id="trail" x1="250" y1="190" x2="250" y2="190" stroke="#60a5fa" stroke-width="2" stroke-dasharray="4 6"/>
+<circle cx="250" cy="190" r="11" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+<circle id="prod" cx="250" cy="190" r="12" fill="#60a5fa"/>
+<text id="prodLbl" x="250" y="222" text-anchor="middle" font-size="15" font-weight="800" fill="#60a5fa">Nimbus</text>`;
+function setMap(after){
+  $('mBefore').classList.toggle('on',!after);$('mAfter').classList.toggle('on',after);
+  const [x,y]=after?[362,92]:[250,190];
+  $('prod').setAttribute('cx',x);$('prod').setAttribute('cy',y);
+  $('prodLbl').setAttribute('x',x);$('prodLbl').setAttribute('y',y+32);
+  $('trail').setAttribute('x2',x);$('trail').setAttribute('y2',y);
+  $('mapTxt').innerHTML=after
+   ?'<h3>Between two growing segments.</h3><p>The redesigned Sonite launched with higher performance for Professionals and High Earners. We raised the price to match, and aimed ads at just those two groups.</p>'
+   :"<h3>In no segment's sweet spot.</h3><p>Our product sat mid-map: too pricey for Singles, too weak for Professionals. Research showed the high-performance segments growing fastest, so we committed a large share of budget to an R&amp;D project to move there.</p>";
+}
+$('mBefore').onclick=()=>setMap(false); $('mAfter').onclick=()=>setMap(true);
+
+const LOG=[
+ ['Bought research before spending.','We started 6th of 6. Instead of raising ad spend, we bought segment and competitor studies to understand why we were losing.'],
+ ['Brought production down to real demand.','We cut production to match forecast sales, freeing budget that had been stuck in unsold stock.'],
+ ['Funded the R&D redesign.','A large share of the budget went into an R&D project for the high-performance segments. Profit dipped, and share held.'],
+ ['Aimed ads at two segments.','We stopped spreading ads evenly and focused on Professionals and High Earners ahead of launch.'],
+ ['Launched the redesigned product.','The new Sonite landed in a growing, under-served space while rivals fought over the crowded middle.'],
+ ['Matched production to the new demand.','We raised output in step with updated forecasts, avoiding both stockouts and overstock.'],
+ ['Closed in second place.','We held our ground against the leader and finished 2nd of 6 firms.']
+];
+const W=560,H=300,PL=36,PR=110,PT=14,PB=30,X=i=>PL+i*(W-PL-PR)/6,Y=v=>PT+(1-v/MAX)*(H-PT-PB);
+let ch='';
+for(let g=0;g<=MAX;g+=7) ch+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(g)}" y2="${Y(g)}" stroke="#1f2a3d"/><text x="${PL-8}" y="${Y(g)+4}" font-size="12" text-anchor="end" fill="#64748b">${g}%</text>`;
+for(let i=0;i<7;i++) ch+=`<text x="${X(i)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#64748b">P${i+1}</text>`;
+Object.keys(FIRMS).reverse().forEach(f=>{const me=f==='Nimbus';ch+=`<path class="line" id="ln-${sid(f)}" stroke="${COL[f]}" stroke-opacity="${me?1:.55}" stroke-width="${me?4:2}"/><text id="lb-${sid(f)}" font-size="13" fill="${COL[f]}" fill-opacity="${me?1:.85}" font-weight="${me?800:600}">${f}</text>`});
+ch+=`<circle id="cdot" r="7" fill="#60a5fa" stroke="#0b1120" stroke-width="3"/>`;
+$('chart').innerHTML=ch;
+const pEl=$('periods');
+pEl.innerHTML=[...Array(7)].map((_,i)=>`<button data-pp="${i+1}" aria-label="Period ${i+1}">${i+1}</button>`).join('')+'<button class="play" id="play">Play</button>';
+pEl.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{stop();setPeriod(+b.dataset.pp)});
+let playT=null;
+function stop(){clearInterval(playT);playT=null;$('play').textContent='Play'}
+$('play').onclick=()=>{if(playT){stop();return}let p=1;setPeriod(p);$('play').textContent='Pause';playT=setInterval(()=>{if(++p>7){stop();return}setPeriod(p)},1700)};
+function setPeriod(p){
+  pEl.querySelectorAll('[data-pp]').forEach(b=>b.classList.toggle('on',+b.dataset.pp===p));
+  Object.entries(FIRMS).forEach(([f,v])=>{
+    const ln=$('ln-'+sid(f)); ln.setAttribute('d',v.slice(0,p).map((y,i)=>`${i?'L':'M'}${X(i)},${Y(y)}`).join(' '));
+    const len=ln.getTotalLength(); ln.style.transition='none'; ln.style.strokeDasharray=len; ln.style.strokeDashoffset=f==='Nimbus'?Math.min(len,90):0;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ln.style.transition='stroke-dashoffset .9s ease';ln.style.strokeDashoffset=0}));
+    const lb=$('lb-'+sid(f)); lb.setAttribute('x',X(p-1)+10); lb.setAttribute('y',Y(v[p-1])+4);
+  });
+  $('cdot').setAttribute('cx',X(p-1)); $('cdot').setAttribute('cy',Y(FIRMS.Nimbus[p-1]));
+  market(p);
+  const board=Object.entries(FIRMS).map(([f,v])=>[f,v[p-1]]).sort((a,b)=>b[1]-a[1]);
+  $('plog').innerHTML=`<div class="pn">Period ${p}</div><h3>${LOG[p-1][0]}</h3><p>${LOG[p-1][1]}</p>
+   <div class="board">${board.map(([f,v],i)=>`<div class="${f==='Nimbus'?'me':''}"><span>${i+1}. ${f}</span><span>${v}%</span></div>`).join('')}</div>`;
+}
+
+go(0);
+}
+</script>
+</body>
+</html>
