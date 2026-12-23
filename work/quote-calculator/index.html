@@ -143,12 +143,14 @@ summary output{font-weight:400;font-variant-numeric:tabular-nums}
 .ex li span:last-child{text-align:right;flex:none;max-width:62%;font-variant-numeric:tabular-nums}
 .ex .smp{font-size:16px;color:var(--mute)}
 
-.foot{position:sticky;bottom:0;z-index:4}
-.tabs{display:flex;align-items:stretch;background:var(--head);border-top:1px solid var(--line);border-radius:0 0 10px 10px;overflow-x:auto}
+/* The host adds a badge in the bottom right corner, so the price sits on the left and the last tab can scroll clear of it. */
+.foot{position:sticky;bottom:0;z-index:4;display:flex;background:var(--head);border-radius:0 0 10px 10px}
+.tabs::after{content:"";flex:none;width:220px}
+.tabs{flex:1;display:flex;align-items:stretch;background:var(--head);border-top:1px solid var(--line);border-radius:0 0 10px 10px;overflow-x:auto}
 .tabs button{flex:none;min-height:46px;padding:0 20px;border:0;border-right:1px solid var(--line);background:none;cursor:pointer;color:var(--mute)}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--green);font-weight:700;box-shadow:inset 0 -3px var(--green)}
-.foot>output{position:absolute;right:0;top:1px;bottom:0;display:flex;align-items:center;padding:0 18px;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--head);border-radius:0 0 10px 0}
+.foot>output{flex:none;display:flex;align-items:center;padding:0 18px;white-space:nowrap;gap:10px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);border-right:1px solid var(--line)}
 .tabs .ref{color:var(--mute)}.tabs .gap{flex:none;width:18px;border-right:1px solid var(--line)}
 
 @media(max-width:1020px){.grid{grid-template-columns:minmax(0,1fr)}#right .n{display:table-cell}#right{border-top:8px solid var(--head)}#left .v{width:46%}}
@@ -160,7 +162,7 @@ summary output{font-weight:400;font-variant-numeric:tabular-nums}
 .cell>div,.cell input,.cell select{height:45px}
 #right .e{width:94px}#right .a{width:88px}#right .d{font-size:15px}
 .lane,.ex,.rules{grid-template-columns:minmax(0,1fr)}.trk{margin-inline:26px}.trk::before{left:-26px;right:-26px}
-.tabs button{padding:0 14px}.steps{padding-inline:6px}.steps button{padding:0 1px}.steps button i{width:36px;height:36px;font-size:17px}.steps li+li::before,.steps li+li::after{top:17px;left:calc(-50% + 21px);width:calc(100% - 42px)}.steps .tip{top:11px;right:calc(50% + 19px)}.steps b{font-size:14px}.steps span{display:none}.fake{border-radius:0;padding:5px 14px}.now{padding:12px 14px}.now p{flex-basis:100%;font-size:17px}.now div{width:100%}.go{flex:1}.sheet .hide{display:none}.foot>output{position:static;border-radius:0;justify-content:center;min-height:36px;background:var(--hot);color:var(--on);font-weight:700}
+.tabs button{padding:0 14px}.steps{padding-inline:6px}.steps button{padding:0 1px}.steps button i{width:36px;height:36px;font-size:17px}.steps li+li::before,.steps li+li::after{top:17px;left:calc(-50% + 21px);width:calc(100% - 42px)}.steps .tip{top:11px;right:calc(50% + 19px)}.steps b{font-size:14px}.steps span{display:none}.fake{border-radius:0;padding:5px 14px}.now{padding:12px 14px}.now p{flex-basis:100%;font-size:17px}.now div{width:100%}.go{flex:1}.sheet .hide{display:none}.foot{display:block;border-radius:0}.foot>output{border:0;padding:0 14px;min-height:36px;background:var(--hot);color:var(--on)}
 .tot div{flex-wrap:wrap;gap:2px 12px;padding-block:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -456,7 +458,7 @@ function draw(){
   });
   for(const [id,,o] of ALL){const e=$(id);if(document.activeElement!==e)e.value=s[id];if(typeof o[0]==="number"){$(id+"-dn").disabled=s[id]<=o[0];$(id+"-up").disabled=s[id]>=o[1]}}
   document.querySelectorAll("#sheet [data-j]").forEach(e=>e.classList.toggle("in",inUse(+e.dataset.j)));
-  $("mini").textContent=`${okT}: ${usd(q.total)}`;
+  $("mini").innerHTML=`<b>${usd(q.total)}</b><span>${okT}</span>`;
 
   $("gap").textContent=`Without a shared margin rule, the same project cost can lead to different prices. In this sample, four separate estimates range from ${k(q.hand[0])} to ${k(q.hand[3])}.`;
   const all=[...q.hand,...q.rivals.map(r=>r[1]),q.total],a=Math.min(...all),b=Math.max(...all),x=v=>(v-a)/(b-a)*100;
