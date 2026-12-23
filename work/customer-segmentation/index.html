@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which shoppers should we market to first? By Shreya Roy</title>
+<meta name="description" content="Five shopper groups, how reliable they are, and a plan for the next campaign. A portfolio rebuild using a public teaching dataset.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#176b43,#0d3a25);--bg:light-dark(#ffffff,#191b19);--ink:light-dark(#1c211e,#eef1ee);--mute:light-dark(#56605a,#a8b1ab);--line:light-dark(#d6dbd7,#343935);--head:light-dark(#eef1ee,#242825);--in:light-dark(#fbf9cf,#3a3917);--blue:light-dark(#1546a8,#a9c6ff);--green:light-dark(#176b43,#6fd3a0);--grp:light-dark(#dcefe3,#1f3a2b);--hot:#e4e02c;--on:#1a1b17;--dot:light-dark(#9aa39d,#7a837d);--ok:light-dark(#c9ecd6,#1d5236);--mid:light-dark(#ffe7a8,#5c4508);--no:light-dark(#ffd0c8,#6a2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.4 Carlito,Calibri,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.w{max-width:1280px;margin:0 auto;padding:22px clamp(10px,2.5vw,32px) 32px}
+.top{color:#fff;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between;padding:0 4px 20px}
+h1{font-size:clamp(32px,3.6vw,44px)}
+.top p{max-width:56ch;font-size:18px}
+.top small{font-size:15px;display:block}
+.book{background:var(--bg);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 16px;padding:0;color:#fff;counter-reset:s}
+.steps li{position:relative;list-style:none}
+.steps li+li::before,.steps li+li::after{content:"";position:absolute;top:21px;left:calc(-50% + 28px);width:calc(100% - 56px);height:3px;background:rgba(255,255,255,.3)}
+.steps li+li::after{background:var(--hot);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.steps li.in::after{transform:scaleX(1)}
+.steps .tip{position:absolute;top:15px;right:calc(50% + 26px);border:7.5px solid transparent;border-left:10px solid rgba(255,255,255,.55);border-right:0;z-index:1;transition:border-color .5s}
+.steps li.in .tip{border-left-color:var(--hot)}
+.steps button{display:grid;justify-items:center;width:100%;border:0;background:none;color:inherit;padding:0 4px;cursor:pointer;line-height:1.2;text-align:center}
+.steps button i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);font-style:normal;font-weight:700;font-size:19px;margin-bottom:7px;transition:background .3s,color .3s,border-color .3s}
+.steps button:hover i{border-color:#fff}
+.steps .done i{background:#fff;color:#176b43;border-color:#fff}
+.steps [aria-current] i{background:var(--hot);color:var(--on);border-color:var(--hot);box-shadow:0 0 0 5px rgba(228,226,44,.28)}
+.steps b{font-size:18px}.steps span{font-size:16px;opacity:.9}
+.steps :focus-visible{outline-color:#fff;outline-offset:2px}
+.fake{color:var(--mute);background:var(--head);padding:5px 20px;border-radius:10px 10px 0 0;font-size:15px;line-height:1.3}
+.now{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--grp);border-bottom:1px solid var(--line)}
+.now p{flex:1 1 380px;font-size:18px;line-height:1.35}
+.now div{display:flex;flex-wrap:wrap;gap:8px}
+.go{min-height:44px;padding:0 20px;border:0;border-radius:6px;background:var(--green);color:var(--bg);font-weight:700;cursor:pointer}
+@media(hover:hover){.go:hover{background:var(--hot);color:var(--on)}}
+table{border-collapse:collapse;table-layout:fixed;width:100%}
+.sh th,.sh td{border:1px solid var(--line);border-top:0;border-left:0;height:42px;padding:0 10px;text-align:left;font-weight:400;line-height:1.15}
+.sh tbody tr{height:42px}
+.sh thead th{height:26px;background:var(--head);text-align:center;color:var(--mute);font-size:15px;padding:0}
+.sh .n{width:38px;background:var(--head);text-align:center;color:var(--mute);font-size:15px;padding:0}
+.sh .g{background:var(--grp);font-weight:700}
+.btn{min-height:36px;padding:0 16px;border:1px solid var(--green);border-radius:6px;background:var(--bg);color:var(--green);cursor:pointer}
+.btn:hover{background:var(--green);color:var(--bg)}
+.pad{padding:28px clamp(16px,3vw,40px) 36px}
+.pad h2{font-size:30px}.pad>p{max-width:70ch;margin-top:8px;font-size:18px}
+.scroll{overflow-x:auto;margin:20px 0 18px;border:1px solid var(--line);border-right:0;border-bottom:0}
+details{border-top:1px solid var(--line);scroll-margin-top:60px}details:last-child{border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:16px;align-items:center;min-height:54px;padding-block:8px;cursor:pointer;list-style:none;font-size:20px;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;text-align:center;font-weight:400}
+details[open] summary::after{content:"−"}
+summary:hover{color:var(--green)}
+summary output{font-weight:400;font-variant-numeric:tabular-nums}
+/* The host adds a badge in the bottom right corner, so the summary sits on the left and the last tab can scroll clear of it. */
+.foot{position:sticky;bottom:0;z-index:4;display:flex;background:var(--head);border-radius:0 0 10px 10px}
+.tabs::after{content:"";flex:none;width:220px}
+.tabs{flex:1;display:flex;align-items:stretch;background:var(--head);border-top:1px solid var(--line);border-radius:0 0 10px 10px;overflow-x:auto}
+.tabs button{flex:none;min-height:46px;padding:0 20px;border:0;border-right:1px solid var(--line);background:none;cursor:pointer;color:var(--mute)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--green);font-weight:700;box-shadow:inset 0 -3px var(--green)}
+.foot>output{flex:none;display:flex;align-items:center;padding:0 18px;white-space:nowrap;gap:10px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);border-right:1px solid var(--line)}
+.tabs .ref{color:var(--mute)}.tabs .gap{flex:none;width:18px;border-right:1px solid var(--line)}
+.fake a{color:inherit}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,4vw,56px);margin-top:26px}
+.two h3,.pad h3{font-size:20px}.two p{margin-top:6px;font-size:18px}
+.data{border:1px solid var(--line);border-right:0;border-bottom:0;margin-top:20px}
+.data td,.data th{overflow-wrap:anywhere;padding-block:6px}
+.data thead th{font-size:16px;height:42px;text-align:left;padding:0 10px}
+.data .r{text-align:right;font-variant-numeric:tabular-nums}
+.data small{display:block;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;margin-top:20px}
+.ctl label{display:grid;gap:4px;font-weight:700}
+.ctl select,.ctl input[type=number]{min-height:44px;min-width:170px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--in);color:var(--blue)}
+.ctl option{background:var(--bg);color:var(--ink)}
+.ctl input[type=range]{width:min(340px,76vw);height:44px;margin:0;accent-color:#176b43;cursor:pointer}
+.bar{display:flex;align-items:center;gap:12px;height:46px;font-variant-numeric:tabular-nums}
+.bar i{flex:none;height:100%;min-width:3px;background:light-dark(#2f8f5e,#4fae7c);border-radius:0 4px 4px 0;transition:width .35s}
+.bar span{white-space:nowrap}.bar strong{font-size:20px}
+.if{margin-top:34px;padding:20px 22px 22px;border:1px solid var(--line);border-radius:8px;background:var(--head)}
+.if h3{font-size:24px}
+.if .out{margin-top:16px;padding:12px 16px;background:var(--hot);color:var(--on);border-radius:6px}
+.if .out strong{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;margin-right:8px}
+.if .eq{margin-top:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.ans{padding:2px 0 26px;font-size:18px;line-height:1.45;max-width:76ch}.ans p+p{margin-top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:620px){
+.w{padding:16px 0 0}.top{padding-inline:16px}.book,.tabs{border-radius:0}
+.steps{padding-inline:6px}.steps button{padding:0 1px}.steps button i{width:36px;height:36px;font-size:17px}.steps li+li::before,.steps li+li::after{top:17px;left:calc(-50% + 21px);width:calc(100% - 42px)}.steps .tip{top:11px;right:calc(50% + 19px)}.steps b{font-size:14px}.steps span{display:none}
+.fake{border-radius:0;padding:5px 14px}.now{padding:12px 14px}.now p{flex-basis:100%;font-size:17px}.now div{width:100%}.go{flex:1}
+.two,.sql>div{grid-template-columns:minmax(0,1fr)}.sql p{order:-1}
+.data td,.data th{padding-inline:7px;font-size:16px}.data .hide{display:none}
+.ctl label,.ctl select,.ctl input[type=number]{width:100%}.if{padding:16px 14px}
+.tabs button{padding:0 14px}.foot{flex-direction:column-reverse;border-radius:0}.tabs{flex:none}.tabs::after{display:none}.foot>output{border:0;padding:6px 14px;min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.3;background:var(--hot);color:var(--on)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--c0:light-dark(#2a78d6,#4c8df0);--c1:light-dark(#e8590c,#e76624);--c2:light-dark(#1b9e77,#00a888);--c3:light-dark(#8e2a6b,#b765cc);--c4:light-dark(#f2a600,#e0b000)}
+.steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.facts div{padding:16px 18px;border-radius:8px;background:var(--grp)}
+.facts div:last-child{background:var(--hot);color:var(--on)}
+.facts b{display:block;font-size:clamp(28px,3.2vw,40px);line-height:1.05;letter-spacing:-.01em}
+.facts span{display:block;margin-top:6px;line-height:1.3}
+.pad>p.say{font-size:22px;line-height:1.35;margin-top:18px;max-width:64ch}
+.pad h2+.two{margin-top:18px}.pad h2~h2{margin-top:40px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin-top:18px}
+.three h3{font-size:20px}.three p{margin-top:6px}
+.pad ul.dots{margin-top:10px;display:grid;gap:8px;max-width:70ch}
+.dots li{padding-left:20px;position:relative}.dots li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.side{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 36px;margin-top:20px;align-items:start}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:15px Carlito,Calibri,sans-serif;fill:var(--mute)}
+svg .name{font-weight:700;font-size:16px;fill:var(--ink);stroke:var(--bg);stroke-width:5px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg [data-p]{cursor:pointer}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:20px;padding:10px 16px;background:var(--in);border:1px solid var(--line);border-radius:8px}
+.slide label{font-weight:700}.slide output{font-size:26px;font-weight:700;min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#176b43;cursor:pointer}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pick button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;text-align:left;line-height:1.2}
+.pick button:hover{border-color:var(--green)}
+.pick button[aria-pressed=true]{background:var(--grp);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:700}
+.key{flex:none;display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--k)}.key.sq{border-radius:2px}
+.card{padding:18px 20px;border:1px solid var(--line);border-radius:8px;background:var(--head)}
+.card h3{font-size:22px;display:flex;gap:10px;align-items:center}
+.card dl{margin:12px 0 0;display:grid;gap:0}
+.card dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line)}
+.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.card p{margin-top:12px}
+.mini3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin-top:22px}
+.mini3 h3{font-size:18px}.mini3 p{font-size:16px;color:var(--mute);line-height:1.3;margin-top:2px;min-height:2.6em}
+.why{margin-top:18px;padding:14px 18px;border-radius:6px;background:var(--grp);font-size:19px;line-height:1.4}
+.m{margin-top:26px;border:1px solid var(--line);border-radius:8px;padding:0 18px}
+.m,.m:last-child{border:1px solid var(--line)}
+.m summary{font-size:18px;color:var(--green)}
+.m .ans{padding-bottom:18px}
+.ans pre,.ans code{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.ans pre{margin:12px 0 0;padding:12px 14px;overflow-x:auto;background:var(--head);border-radius:6px}
+.trust{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px 32px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}
+.trust:first-of-type{margin-top:18px}
+.trust>b{font-size:46px;line-height:1;font-variant-numeric:tabular-nums}.trust>b small{display:block;font-size:16px;font-weight:400;margin-top:6px;line-height:1.25}
+.trust h3{font-size:21px}.trust p{margin-top:5px;font-size:18px;max-width:68ch}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.plan div{padding:14px 16px;border:1px solid var(--line);border-radius:8px}
+.plan h3{font-size:17px;color:var(--green);display:flex;justify-content:space-between;gap:8px}
+.plan h3 small{font-weight:400;color:var(--mute);font-size:15px}
+.plan p{margin-top:5px;font-size:18px;line-height:1.35}
+.wts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;margin-top:18px;padding:14px 18px;background:var(--in);border-radius:8px;border:1px solid var(--line)}
+.wts label{font-weight:700;display:flex;justify-content:space-between;gap:8px}.wts small{display:block;font-size:15px;line-height:1.25}
+.rank{margin-top:20px}
+.rank li{display:grid;grid-template-columns:34px 250px minmax(0,1fr);gap:4px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rank>li>b{font-size:22px}.rank .bar{height:32px}
+.rank .bar i{background:light-dark(#2f8f5e,#4fae7c)}
+.halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}
+.halves div{padding:16px 18px;border-radius:8px;background:var(--head)}.halves div+div{background:var(--grp)}
+.halves p{margin-top:4px}
+.pad .btn{margin-top:18px}
+.top p{max-width:76ch}
+@media(max-width:820px){.side,.three,.trust{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:repeat(2,minmax(0,1fr))}.wts{grid-template-columns:repeat(2,minmax(0,1fr))}.mini3{gap:20px 16px}}
+@media(max-width:620px){.steps b{font-size:13px}.facts,.mini3,.plan,.halves{grid-template-columns:minmax(0,1fr)}.mini3 p{min-height:0}.facts{gap:8px}.facts div{padding:12px 14px}.rank li{grid-template-columns:26px minmax(0,1fr)}.rank .bar{grid-column:2}.pick button{width:100%}.pad>p.say{font-size:20px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main class="w">
+<div class="top">
+  <div><h1>Which shoppers should we market to first?</h1><p>Five shopper groups, how reliable they are, and a plan for the next campaign.</p></div>
+  <small>A portfolio rebuild by Shreya Roy, using a public teaching dataset</small>
+</div>
+<ol class="steps" id="steps" aria-label="Steps"></ol>
+<div class="book" id="book">
+  <p class="fake">Public teaching data, not a real mall's results. The marketing ideas are hypotheses, not findings.</p>
+  <div class="now"><p id="nowT" aria-live="polite"></p><div id="nowB"></div></div>
+  <div id="sheets"></div>
+  <div class="foot"><output id="mini"></output><div class="tabs" role="tablist" aria-label="Sheets"></div></div>
+</div>
+</main>
+<script src="model.js"></script>
+<script>
+{
+/* Every result on this page is read from results.json, which analysis.py writes. */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n0=x=>Math.round(x).toLocaleString("en-US"),n2=x=>x.toFixed(2),usd=x=>`$${Math.round(x)}K`;
+const link=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const more=(t,code)=>`<details class="m"><summary>Show the method</summary><div class="ans">${t}${code?`<pre tabindex="0"><code>${esc(code)}</code></pre>`:""}</div></details>`;
+const STEPS=[
+  ["decision","Decision","Pick who comes first","<b>The marketing team</b> has one campaign to run and five kinds of shoppers to choose from.","See the data"],
+  ["data","Data","Check what we have","<b>The analyst</b> checks the data and says what it can't tell us, before grouping anyone.","Find the groups"],
+  ["groups","Groups","Sort the shoppers","<b>The analyst</b> tries 2 to 10 groups. Move the slider to see why five fits best.","Check if they hold up"],
+  ["trust","Trust","Test the groups","<b>The analyst</b> tries to break the groups before anyone spends money on them.","Turn groups into a plan"],
+  ["plan","Plan","Match the message","<b>The marketing team</b> picks a message for each group, then ranks them. Change the yellow weights to see the order move.","Prove it works"],
+  ["test","Test","Prove it works","<b>The marketing team</b> tests the first campaign on part of the group before paying for all of it.","Start again"]
+];
+const TABS=[...STEPS.map(s=>[s[0],s[1]]),["try","Try a shopper"],["method","How it works"],["next","With real company data"]];
+const st={step:0,reach:0,k:5,sel:1,plan:1,w:null};
+let R,B,G;
+const slot=(k,g)=>R.k[k].slots[g],color=s=>`var(--c${s%5})`;
+const key=(k,g)=>`<i class="key${slot(k,g)>4?" sq":""}" style="--k:${color(slot(k,g))}"></i>`;
+const name=(k,g)=>k===5?G[g].name:`Group ${g+1}`;
+
+/* ---------- charts, drawn at their real width so the text stays readable ---------- */
+const charts=new Map(),sizes=new ResizeObserver(es=>es.forEach(e=>{if(e.contentRect.width)charts.get(e.target)?.()}));
+function chart(id,draw){const el=$(id);charts.set(el,()=>draw(el,el.clientWidth));sizes.observe(el);if(el.clientWidth)charts.get(el)()}
+const redraw=id=>{const el=$(id);if(el.clientWidth)charts.get(el)()};
+function scatter(el,W,o={}){
+  const H=Math.max(330,Math.min(500,W*.7)),L=40,T=28,X=v=>L+v/140*(W-L-12),Y=v=>T+(1-v/100)*(H-T-46);
+  let s="";
+  for(let v=0;v<=100;v+=25)s+=`<line class="grid" x1="${L}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+  for(let v=0;v<=140;v+=W<420?40:20)s+=`<text x="${X(v)}" y="${H-24}" text-anchor="middle">$${v}K</text>`;
+  s+=`<text x="${X(70)}" y="${H-3}" text-anchor="middle">Annual income</text><text x="0" y="13">Spending score</text>`;
+  R.shoppers.forEach(([age,x,y],i)=>{
+    const g=o.k?R.k[o.k].labels[i]:-1,hot=o.border&&R.border.includes(i),dim=o.border?!hot:o.sel>=0&&g!==o.sel,q=g>=0?slot(o.k,g):0,c=g>=0?color(q):"var(--mute)",z=hot?8:5.5;
+    const a=`fill="${c}" fill-opacity="${dim?.25:.9}" stroke="${hot?"var(--ink)":"var(--bg)"}" stroke-width="${hot?2:1}"${g>=0&&!o.border?` data-p="${g}"`:""}`;
+    s+=(q>4?`<rect x="${X(x)-z*.9}" y="${Y(y)-z*.9}" width="${z*1.8}" height="${z*1.8}" ${a}>`:`<circle cx="${X(x)}" cy="${Y(y)}" r="${z}" ${a}>`)+`<title>Age ${age}, income $${x}K, score ${y}</title></${q>4?"rect":"circle"}>`});
+  if(o.you)s+=`<path d="M${X(Math.min(140,o.you[0]))} ${Y(o.you[1])-13}l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="var(--hot)" stroke="var(--ink)" stroke-width="2"/>`;
+  if(o.k)R.k[o.k].centers.forEach(([x,y],g)=>{const t=o.k===5?G[g].name.split(", "):[`${g+1}`],cx=Math.max(L+52,Math.min(W-62,X(x)));
+    s+=t.map((w,i)=>`<text class="name" x="${cx}" y="${Y(y)+5+(i-(t.length-1)/2)*17}" text-anchor="middle">${w}${i<t.length-1?",":""}</text>`).join("")});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${o.say}">${s}</svg>`;
+}
+function line(el,W,f,best){
+  const H=150,P=16,ks=Object.keys(R.k).map(Number),v=ks.map(k=>R.k[k][f]),lo=Math.min(...v),hi=Math.max(...v),X=k=>P+(k-2)/8*(W-2*P),Y=x=>26+(1-(x-lo)/(hi-lo))*(H-62);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${best}">
+  <polyline points="${ks.map((k,i)=>X(k)+","+Y(v[i])).join(" ")}" fill="none" stroke="light-dark(#2f8f5e,#4fae7c)" stroke-width="2"/>
+  ${ks.map((k,i)=>`<circle cx="${X(k)}" cy="${Y(v[i])}" r="${k===st.k?8:4}" fill="${k===st.k?"var(--hot)":"light-dark(#2f8f5e,#4fae7c)"}" stroke="${k===st.k?"var(--ink)":"var(--bg)"}" stroke-width="${k===st.k?2:1}"/><text x="${X(k)}" y="${H-4}" text-anchor="middle"${k===st.k?' style="fill:var(--ink);font-weight:700"':""}>${k}</text>`).join("")}
+  <text class="name" x="${Math.max(20,Math.min(W-22,X(st.k)))}" y="${Y(R.k[st.k][f])-13}" text-anchor="middle">${f==="inertia"?n0(R.k[st.k][f]):n2(R.k[st.k][f])}</text></svg>`;
+}
+function strip(el,W){
+  const a=R.reliability.all,H=86,X=v=>14+v*(W-28),bins={};
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Agreement scores of ${a.length} resamples, all between ${n2(R.reliability.lowest)} and 1">
+  <line class="grid" x1="14" x2="${W-14}" y1="56" y2="56" style="stroke:var(--mute)"/>${a.map(v=>{const b=Math.round(X(v)/5),n=bins[b]=(bins[b]||0)+1;return`<circle cx="${b*5}" cy="${54-n*2.1}" r="3.5" fill="light-dark(#2f8f5e,#4fae7c)" fill-opacity=".55"/>`}).join("")}
+  <text x="14" y="78">0: no better than chance</text><text x="${W-14}" y="78" text-anchor="end">1: identical</text></svg>`;
+}
+
+/* ---------- the sheets ---------- */
+function shell(){
+  const q=R.quality,rel=R.reliability,so=R.second_opinion,t3=R.three_traits,first=top(R.ranking.totals),second=R.ranking.totals.map((v,g)=>[v,g]).sort((a,b)=>b[0]-a[0])[1][1],F=G[first],S=R.settings,six=[...t3[6].groups].filter(g=>Math.abs(g.income.mean-q.averages.income)<10).sort((a,b)=>a.age.mean-b.age.mean);
+  const html={
+  decision:`<h2>The answer first</h2>
+    <div class="facts"><div><b>5 groups</b><span>of shoppers, by income and spending score</span></div><div><b>${n2(rel.mean)} out of 1</b><span>agreement when the grouping is repeated on ${S.resamples} random resamples</span></div><div><b>Test first</b><span>${F.name}: ${F.n} of ${q.rows} shoppers</span></div></div>
+    <p class="say"><b>Recommendation:</b> run the first test with the high-income, low-spending group. Find out what holds them back, then try a service, quality or convenience message. ${cap(group(second))} is a close second, so this is a judgment call that <a href="#plan">you can test yourself</a>.</p>
+    <h2>The decision</h2>
+    <p>A mall can't market to everyone the same way. Which group gets the next campaign, and what should it say?</p>
+    <h2>Why companies do this</h2>
+    <p>These are results the companies reported, not mine. Grouping customers was one part of what they changed, so it can't take all the credit.</p>
+    <div class="three">
+      <div><h3>Tesco</h3><p>Grouped shoppers by what was in their baskets and used that to choose their coupons. About 15% to 20% of its coupons were redeemed, against the usual 1% or 2%. ${link("https://people.ischool.berkeley.edu/~hal/Courses/StratTech09/Lectures/Lock-in/Articles/club-cards.html","The Wall Street Journal, 2006")}</p></div>
+      <div><h3>Best Buy</h3><p>Redesigned 110 stores around its key customer groups. In the year after, those stores reported same-store sales growth above 9%, more than double the others. ${link("https://progressivegrocer.com/building-loyalty-one-high-profit-customer-segment-time","Progressive Grocer")}</p></div>
+      <div><h3>Starbucks</h3><p>Moved to individual offers built from purchase, product, loyalty and store data. ${link("https://chainstoreage.com/starbucks-individualizes-loyalty-offers","Chain Store Age, 2020")}</p></div>
+    </div>`,
+  data:`<h2>What's in the data</h2>
+    <p>${q.rows} shoppers with a customer ID, gender, age, yearly income and a spending score from 1 to 100. It's the public ${link("https://www.kaggle.com/datasets/vjchoudhary7/customer-segmentation-tutorial-in-python","Mall Customers dataset on Kaggle")}, made for learning. This page uses ${link("https://github.com/tirthajyoti/Machine-Learning-with-Python/blob/master/Datasets/Mall_Customers.csv","a copy on GitHub")}, checked against a second copy.</p>
+    <div class="side"><div><h3>Before any grouping</h3><div id="raw" style="margin-top:10px"></div></div>
+    <div><h3>Quality checks</h3><table class="sh data" style="margin-top:10px"><tbody>
+      ${[["Missing values",q.missing],["Repeated customer IDs",q.duplicate_ids],["Repeated shoppers",q.duplicate_rows],["Scores outside 1 to 100",q.score_outside_1_100],["Unusually high incomes",q.far_from_the_rest.income]].map(([a,b])=>`<tr><td>${a}</td><td class="r" style="width:90px">${b||"None"}</td></tr>`).join("")}</tbody></table>
+      <p style="margin-top:10px">The ${q.far_from_the_rest.income} highest incomes, $${q.highest_income}K, are possible, so they stay in. Ages run from ${q.ranges.age[0]} to ${q.ranges.age[1]}, with ${q.women} women and ${q.men} men.</p></div></div>
+    <h2>What it can't tell us</h2>
+    <ul class="dots"><li><b>The spending score isn't money.</b> It was already in the dataset and its formula isn't given. It is not dollars, profit or visits.</li><li>There's nothing on what people bought, when, or which stores they chose.</li><li>${q.rows} shoppers is a small sample, and we don't know how they were picked.</li><li>My original class project also used a regression. This rebuild doesn't repeat it, because this data has no store choices.</li></ul>`
+    +more(`<p>A value counts as unusual when it sits more than 1.5 times the middle range (75th minus 25th percentile) beyond that range. The checks run in <b>quality()</b> in analysis.py.</p>`,`df.isna().sum()\ndf["id"].duplicated().sum()\ndf["score"].between(1, 100).all()`),
+  groups:`<h2>How many groups are there?</h2>
+    <p>Shoppers in the same group have a similar income and spending score.</p>
+    <div class="slide"><label for="k">Number of groups</label><input type="range" id="k" min="2" max="10" step="1" value="5"><output id="kOut" for="k"></output></div>
+    <p class="why" id="kSay" aria-live="polite"></p>
+    <div class="side"><div id="map"></div><div class="card" id="one" aria-live="polite"></div></div>
+    <div class="pick" id="pick" role="group" aria-label="Pick a group"></div>
+    <h2>Three ways to score each number of groups</h2>
+    <div class="mini3"><div><h3>Spread inside groups</h3><p>Lower is tighter. Look for the bend.</p><div id="l1"></div></div><div><h3>Silhouette score</h3><p>Higher means clearer groups.</p><div id="l2"></div></div><div><h3>Davies-Bouldin score</h3><p>Lower means less overlap.</p><div id="l3"></div></div></div>
+    <h2>Why only income and spending score?</h2>
+    <p>These two give the clearest groups. Gender is left out so nobody is targeted by gender. Age is used afterwards, to describe each group.</p>
+    <table class="sh data"><thead><tr><th>Silhouette score</th><th class="r">5 groups</th><th class="r">6 groups</th></tr></thead><tbody><tr><td>Income and score</td><td class="r">${n2(R.k[5].silhouette)}</td><td class="r">${n2(R.k[6].silhouette)}</td></tr><tr><td>Age, income and score</td><td class="r">${n2(t3[5].silhouette)}</td><td class="r">${n2(t3[6].silhouette)}</td></tr></tbody></table>
+    <p style="margin-top:12px">With age included, 5 and 6 groups are nearly tied. Six groups would split the middle into a younger group (average age ${n0(six[0].age.mean)}) and an older one (${n0(six.at(-1).age.mean)}). That's useful if the message depends on age. The cost is blurrier groups and one more campaign to run.</p>`
+    +more(`<p>Income and score are first put on the same scale, so a $20K gap and a 20-point gap don't count differently just because of their units. K-Means then runs from ${S.starts} random starts and keeps the tightest result. Scores for two traits and three traits aren't perfectly comparable, because adding a trait usually lowers the silhouette score.</p>`,`X = StandardScaler().fit_transform(df[["income", "score"]])\nfor k in range(2, 11):\n    model = KMeans(n_clusters=k, n_init=${S.starts}, random_state=${S.seed}).fit(X)`),
+  trust:`<h2>Can we trust these groups?</h2>
+    <div class="trust"><b>${n2(rel.mean)}<small>average agreement, where 1 is identical</small></b><div><h3>Do we get the same groups again?</h3><p>Yes: across ${S.resamples} random resamples of the shoppers, the groups came out almost the same each time, and the lowest score was ${n2(rel.lowest)}.</p><div id="strip" style="margin-top:8px"></div></div></div>
+    <div class="trust"><b>${q.rows-Math.max(so.hierarchical.moved,so.mixture.moved)}+<small>of ${q.rows} shoppers stay in the same group</small></b><div><h3>Do other methods agree?</h3><p>Yes: hierarchical clustering moved ${so.hierarchical.moved} shoppers to a different group (agreement ${n2(so.hierarchical.ari)}), and a Gaussian mixture model moved ${so.mixture.moved} (${n2(so.mixture.ari)}).</p></div></div>
+    <div class="trust"><b>${R.border.length}<small>shoppers near a border</small></b><div><h3>Who could go either way?</h3><p>${R.border.length} of ${q.rows} shoppers are almost as close to a second group, so treat their group as a guess. They have the dark outline below.</p></div></div>
+    <div id="edge" style="max-width:760px"></div>
+    <h2>What would change my mind</h2>
+    <ul class="dots"><li>Real purchase data shows that the low-score group already spends a lot, here or elsewhere.</li><li>New shoppers don't fall into the same five groups.</li><li>The first test shows no difference between people who got the offer and people who didn't.</li></ul>
+    <p style="margin-top:14px"><b>One caution:</b> stable groups are not proof that each group will respond to a different message. Only the test in step 6 can show that.</p>`
+    +more(`<p>Each resample draws ${q.rows} shoppers at random, with repeats, and groups them again. All ${q.rows} shoppers are then placed using the new centers and compared with the main result using the adjusted Rand index. A shopper is near a border when the distance to their own center is more than ${S.border*100}% of the distance to the next one.</p>`,`rows = rng.integers(0, len(X), len(X))\nagain = KMeans(n_clusters=5, n_init=10, random_state=i).fit(X[rows]).predict(X)\nadjusted_rand_score(labels, again)`),
+  plan:`<h2>A plan for each group</h2>
+    <p>Every idea here is a hypothesis to test, not something the data shows.</p>
+    <div class="pick" id="pickPlan" role="group" aria-label="Pick a group"></div>
+    <div id="ideas" aria-live="polite"></div>
+    <h2>Which group goes first?</h2>
+    <p>Each group gets 0 to 100 on four things. The starting weights are my judgment, not data.</p>
+    <div class="wts" id="wts"></div>
+    <ol class="rank" id="rank" style="padding:0;list-style:none;margin-bottom:0"></ol>
+    <p class="why" id="rankSay" aria-live="polite"></p>
+    <p style="margin-top:14px"><b>How much this depends on the weights:</b> across all ${n0(R.ranking.mixes)} ways to split 100 points in steps of 5, ${group(2)} comes first in ${Math.round(R.ranking.first_place[2]/R.ranking.mixes*100)}% and ${group(1)} in ${Math.round(R.ranking.first_place[1]/R.ranking.mixes*100)}%. The recommendation holds if room to grow matters most: above about ${Math.round(R.ranking.tipping_point)} of 100 points, with the rest shared equally.</p>
+    <p><button class="btn" type="button" id="resetW">Restore starting weights</button></p>`
+    +more(`<p><b>Size:</b> shoppers in the group. <b>Spending potential:</b> average income × (100 − average score), so it's highest when income is high and the score is low. <b>Confidence:</b> how clearly the group stands apart (its average silhouette score). Each is divided by the highest group and multiplied by 100. <b>Ease of reach</b> is my estimate, because the data says nothing about it.</p>`),
+  test:`<h2>Prove it before paying for it</h2>
+    <p>Split the chosen group at random. One half gets the new offer and the other half doesn't. Then compare how many people in each half buy.</p>
+    <div class="halves"><div><h3>Half A: no new offer</h3><p>Shows what would have happened anyway.</p></div><div><h3>Half B: the new offer</h3><p>Any extra buying here can be credited to the offer.</p></div></div>
+    <h2>How many people does the test need?</h2>
+    <div class="ctl"><label for="p1">Purchase rate now, %<input type="number" id="p1" min="0.1" max="99" step="0.1" value="2"></label><label for="p2">Rate you hope for, %<input type="number" id="p2" min="0.1" max="99" step="0.1" value="3"></label></div>
+    <div class="if" style="margin-top:18px"><p class="out" style="margin-top:0" id="need" aria-live="polite"></p><p class="eq" id="needSay"></p></div>
+    <h2>What to measure</h2>
+    <ul class="dots"><li><b>Main result:</b> the purchase rate in each half.</li><li><b>Worth it?</b> Profit per person after the cost of the offer.</li><li><b>Any harm?</b> Unsubscribes and complaints.</li></ul>
+    <p style="margin-top:12px">Decide the main result and the test length before starting, so nobody picks the best-looking number afterwards.</p>`
+    +more(`<p>This is the standard formula for comparing two rates, with 95% confidence and 80% power. In plain words: a 5% chance of seeing a difference that isn't there, and an 80% chance of catching one that is.</p>`,`n = (1.96 * sqrt(2 * m * (1 - m)) + 0.84 * sqrt(a * (1 - a) + b * (1 - b))) ** 2 / (a - b) ** 2\n# a = rate now, b = rate hoped for, m = their average`),
+  try:`<h2>Try a shopper</h2><p>Enter an income and a spending score to see the closest group. Nothing is saved.</p>
+    <div class="ctl"><label for="inc">Yearly income, $ thousands<input type="number" id="inc" min="0" max="500" step="1" value="75"></label><label for="sco">Spending score, 1 to 100<input type="number" id="sco" min="1" max="100" step="1" value="30"></label></div>
+    <div class="side"><div id="tryMap"></div><div class="card" id="tryOut" aria-live="polite"></div></div>`,
+  method:`<h2>How it works</h2><p>Every term in one simple sentence, with its formula or code.</p><div style="margin-top:20px">${TERMS.map(([a,b,c])=>`<details><summary>${a}</summary><div class="ans"><p>${b}</p><pre tabindex="0"><code>${esc(c)}</code></pre></div></details>`).join("")}</div>`,
+  next:`<h2>With real company data</h2><p>What I'd add first, and the decision each one would improve.</p>
+    <table class="sh data"><thead><tr><th>Data</th><th>What it adds</th><th>Better decision</th></tr></thead><tbody>${[["Purchase history","What people buy, in dollars","Which products to feature for each group"],["How recently and how often they buy","Who is active and who is drifting away","Who gets a win-back offer and when"],["Profit","Which sales are worth having","How much to spend to win each group"],["Store visits","Which stores people use together","Where to place ads and new stores"],["Campaign response","Who reacts to which message","Which message to repeat, change or stop"]].map(r=>`<tr>${r.map((c,i)=>`<td>${i?c:`<b>${c}</b>`}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <p style="margin-top:14px">Customers should have agreed to this use of their data, and the groups should be rebuilt on a schedule, because people change.</p>`
+  };
+  $("sheets").innerHTML=TABS.map(([id])=>`<section id="p-${id}" class="pad" role="tabpanel" aria-labelledby="t-${id}" hidden>${html[id]}</section>`).join("");
+}
+const TERMS=[
+  ["K-Means","It splits people into a set number of groups so that everyone is as close as possible to the middle of their own group.",`KMeans(n_clusters=5, n_init=50, random_state=42).fit(X)`],
+  ["Scaling","It puts income and score on the same scale so neither counts more just because of its units.",`scaled = (value - average) / standard deviation`],
+  ["Spread inside groups (elbow chart)","It adds up how far people are from the middle of their group, and the best number of groups is often where the line bends.",`inertia = sum of squared distances to each group's center`],
+  ["Silhouette score","It checks whether people are closer to their own group than to the next one, from -1 (wrong group) to 1 (very clear).",`(b - a) / max(a, b)\n# a = average distance to own group, b = average distance to the nearest other group`],
+  ["Davies-Bouldin score","It compares how wide the groups are with how far apart they are, and lower is better.",`average over groups of the worst (spread_i + spread_j) / distance between centers`],
+  ["Resampling","It repeats the grouping on random versions of the same data to see if the answer changes.",`rows = rng.integers(0, 200, 200)`],
+  ["Adjusted Rand index","It measures how much two groupings agree, where 0 is no better than chance and 1 is identical.",`adjusted_rand_score(first_labels, second_labels)`],
+  ["Hierarchical clustering","It starts with every shopper alone and keeps joining the closest groups until five are left.",`AgglomerativeClustering(5, linkage="ward")`],
+  ["Gaussian mixture model","It assumes each group is a cloud that can stretch in any direction, and finds the clouds that fit best.",`GaussianMixture(5, n_init=20, random_state=42)`],
+  ["Border shopper","Someone who is almost as close to a second group as to their own.",`distance to own center / distance to next center > 0.75`],
+  ["Scorecard","It turns four scores into one by giving each a weight.",`total = sum(score * weight) / sum(weight)`],
+  ["Confidence and power","Confidence limits false alarms, and power is the chance of spotting a real change.",`95% confidence = 1.96, 80% power = 0.84`]
+];
+const top=t=>t.indexOf(Math.max(...t));
+const said={"high-high":"the high-income, high-spending group","high-low":"the high-income, low-spending group","mid-mid":"the middle group","low-high":"the lower-income, high-spending group","low-low":"the lower-income, low-spending group"},group=g=>said[G[g].key],cap=s=>s[0].toUpperCase()+s.slice(1);
+const level=(v,a,s)=>v>a+s?"above":v<a-s?"below":"close to";
+function drawGroups(){
+  const r=R.k[st.k],g=r.groups[st.sel],q=R.quality.averages;
+  $("kOut").textContent=st.k;$("k").setAttribute("aria-valuetext",st.k+" groups");
+  $("kSay").innerHTML=st.k===5?`<b>Five is the best fit.</b> It has the highest silhouette score (${n2(r.silhouette)}) and the lowest Davies-Bouldin score (${n2(r.davies_bouldin)}) of all nine options, and the spread stops dropping quickly after it.`
+    :`<b>${st.k} groups fit less well than five.</b> The silhouette score is ${n2(r.silhouette)} instead of ${n2(B.silhouette)}, and Davies-Bouldin is ${n2(r.davies_bouldin)} instead of ${n2(B.davies_bouldin)}. ${st.k<5?"Different kinds of shoppers get mixed together.":"Groups that belong together get split."}`;
+  $("pick").innerHTML=r.groups.map((x,i)=>`<button type="button" data-g="${i}" aria-pressed="${i===st.sel}">${key(st.k,i)}<span>${name(st.k,i)}, ${x.n}</span></button>`).join("");
+  $("one").innerHTML=`<h3>${key(st.k,st.sel)}${name(st.k,st.sel)}</h3><dl>${[["Shoppers",`${g.n} (${Math.round(g.n/R.quality.rows*100)}%)`],["Average income",usd(g.income.mean)],["Average spending score",n0(g.score.mean)],["Average age",n0(g.age.mean)],["Age range",`${g.age.min} to ${g.age.max}`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+    <p><b>What makes it different:</b> income is ${level(g.income.mean,q.income,6)} the overall average of ${usd(q.income)}, the spending score is ${level(g.score.mean,q.score,6)} the average of ${n0(q.score)}, and these shoppers are ${g.age.mean<q.age-4?"younger than":g.age.mean>q.age+4?"older than":"about"} the average age of ${n0(q.age)}.</p>`;
+  ["map","l1","l2","l3"].forEach(redraw);
+}
+const HEAD=[["goal","Marketing goal"],["message","Message"],["channel","Channel"],["ad","Ad placement"],["store","Store idea"],["measure","What to measure"]];
+function drawPlan(){
+  const g=G[st.plan],p=R.plan.groups[g.key];
+  $("pickPlan").innerHTML=G.map((x,i)=>`<button type="button" data-g="${i}" aria-pressed="${i===st.plan}">${key(5,i)}<span>${x.name}</span></button>`).join("");
+  $("ideas").innerHTML=`<p class="why">${esc(p.why)}</p><div class="plan">${HEAD.map(([k,h])=>`<div><h3>${h}<small>Hypothesis</small></h3><p>${esc(p[k])}</p></div>`).join("")}</div>`;
+}
+const W=[["size","Size","How many shoppers"],["potential","Spending potential","High income with a low score"],["reach","Ease of reach","My estimate, not data"],["confidence","Confidence","How clear the group is"]];
+function drawRank(){
+  const t=Model.totals(R.scorecard,st.w),o=t.map((v,g)=>({v,g})).sort((a,b)=>b.v-a.v),sum=W.reduce((a,[k])=>a+st.w[k],0);
+  W.forEach(([k])=>$("wo-"+k).textContent=sum?Math.round(st.w[k]/sum*100)+"%":"0%");
+  $("rank").innerHTML=o.map(({v,g},i)=>`<li><b>${sum?i+1:""}</b><span>${G[g].name}</span><div class="bar"><i style="width:calc((100% - 60px)*${v/100})"></i><span>${n0(v)}</span></div></li>`).join("");
+  $("rankSay").innerHTML=!sum?"Give at least one thing some weight to see a ranking.":`<b>${cap(group(o[0].g))}</b> comes first with these weights, ${n0(o[0].v)} to ${n0(o[1].v)} for ${group(o[1].g)}.${o[0].v-o[1].v<10?" That's close, so talk it through before deciding.":""}`;
+}
+function drawNeed(){
+  const a=+$("p1").value/100,b=+$("p2").value/100,g=G[top(R.ranking.totals)];
+  if(!(a>0&&a<1&&b>0&&b<1)||a===b){$("need").textContent="Enter two different rates between 0 and 100.";$("needSay").textContent="";return}
+  const n=Model.sampleSize(a,b),short=2*n>R.quality.rows;
+  $("need").innerHTML=`<strong>${n0(n)}</strong>people in each half, ${n0(2*n)} in total`;
+  $("needSay").innerHTML=(short?`<b>${R.quality.rows} shoppers is ${2*n>R.quality.rows*5?"far too few":"not enough"}.</b> The first group has only ${g.n}, so this data can suggest who to test but can't run the test.`:`This is a big enough jump that ${R.quality.rows} shoppers would do, but the first group alone has only ${g.n}.`)+" A smaller expected change needs more people.";
+}
+function drawTry(){
+  const x=$("inc").value===""?NaN:+$("inc").value,y=$("sco").value===""?NaN:+$("sco").value,[lo,hi]=R.quality.ranges.income;
+  if(!(x>=0&&x<=500&&y>=1&&y<=100)){$("tryOut").innerHTML="<p>Enter an income from 0 to 500 and a score from 1 to 100.</p>";st.you=null;redraw("tryMap");return}
+  const m=Model.closest(x,y,R),g=G[m.group],c=m.closeness,near=c>R.settings.border;
+  st.you=[x,y];
+  $("tryOut").innerHTML=`<h3>${key(5,m.group)}${g.name}</h3><dl><div><dt>How clear is it?</dt><dd><b>${near?"Could go either way":c>.5?"Fairly clear":"Very clear"}</b></dd></div><div><dt>Group average income</dt><dd>${usd(g.income.mean)}</dd></div><div><dt>Group average score</dt><dd>${n0(g.score.mean)}</dd></div></dl>
+    <p><b>Why:</b> this shopper is closest to the middle of this group. The next closest is ${group(m.next)}, ${near?"and it's almost as close":`about ${(1/c).toFixed(1)} times as far away`}.</p>${x<lo||x>hi?`<p><b>Careful:</b> the data only covers incomes from $${lo}K to $${hi}K, so this is a guess.</p>`:""}`;
+  redraw("tryMap");
+}
+
+/* ---------- steps, tabs and the bottom bar ---------- */
+function drawSteps(){
+  $("steps").innerHTML||($("steps").innerHTML=STEPS.map(([,a,b],i)=>`<li>${i?'<em class="tip"></em>':""}<button type="button" data-s="${i}"><i></i><b>${a}</b><span>${b}</span></button></li>`).join(""));
+  [...$("steps").children].forEach((li,i)=>{const b=li.querySelector("button"),done=i<st.reach;
+    li.classList.toggle("in",i<=st.reach);b.classList.toggle("done",done);b.querySelector("i").textContent=done&&i!==st.step?"✓":i+1;
+    if(i===st.step)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+  const [,,,txt,btn]=STEPS[st.step];
+  $("nowT").innerHTML=txt;$("nowB").innerHTML=`<button type="button" class="go" id="next">${btn}</button>`;
+}
+function show(t){
+  for(const [id] of TABS){$("p-"+id).hidden=id!==t;$("t-"+id).setAttribute("aria-selected",id===t);$("t-"+id).tabIndex=id===t?0:-1}
+  const i=STEPS.findIndex(x=>x[0]===t);if(i>=0){st.step=i;st.reach=Math.max(st.reach,i)}
+  document.querySelector(".now").hidden=i<0;drawSteps();
+  const tb=document.querySelector(".tabs"),on=$("t-"+t),end=tb.lastElementChild;
+  tb.scrollLeft=end.offsetLeft+end.offsetWidth-tb.offsetLeft<=tb.clientWidth?0:on.offsetLeft-tb.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
+}
+const route=()=>{const h=location.hash.slice(1);show(TABS.some(t=>t[0]===h)?h:"decision")};
+const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
+function wire(){
+  const tabs=document.querySelector(".tabs");
+  tabs.innerHTML=TABS.map(([id,l],i)=>(i===STEPS.length?'<span class="gap"></span>':"")+`<button type="button" role="tab" id="t-${id}" aria-controls="p-${id}">${l}</button>`).join("");
+  tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.id.slice(2))});
+  tabs.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=TABS.findIndex(t=>"t-"+t[0]===document.activeElement.id),n=TABS[(i+d+TABS.length)%TABS.length][0];go(n);$("t-"+n).focus()});
+  $("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(STEPS[+b.dataset.s][0])});
+  $("nowB").addEventListener("click",e=>{if(e.target.id!=="next")return;
+    if(st.step===STEPS.length-1){st.reach=0;go("decision")}else go(STEPS[st.step+1][0]);
+    if($("book").getBoundingClientRect().top<0)$("steps").scrollIntoView();
+    addEventListener("hashchange",()=>$("next").focus({preventScroll:true}),{once:true})});
+  $("k").addEventListener("input",e=>{const was=slot(st.k,st.sel);st.k=+e.target.value;st.sel=Math.max(0,R.k[st.k].slots.indexOf(was));drawGroups()});
+  const pick=(box,f)=>$(box).addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;f(+b.dataset.g);$(box).querySelector(`[data-g="${b.dataset.g}"]`).focus()});
+  pick("pick",g=>{st.sel=g;drawGroups()});pick("pickPlan",g=>{st.plan=g;drawPlan()});
+  $("map").addEventListener("click",e=>{const p=e.target.closest("[data-p]");if(p){st.sel=+p.dataset.p;drawGroups()}});
+  const weights=()=>{$("wts").innerHTML=W.map(([k,l,s])=>`<div><label for="w-${k}">${l}<output id="wo-${k}"></output></label><input type="range" id="w-${k}" min="0" max="100" step="5" value="${st.w[k]}"><small>${s}</small></div>`).join("");drawRank()};
+  $("wts").addEventListener("input",e=>{st.w[e.target.id.slice(2)]=+e.target.value;drawRank()});
+  $("resetW").addEventListener("click",()=>{st.w={...R.ranking.weights};weights()});
+  st.w={...R.ranking.weights};weights();
+  for(const i of["p1","p2"])$(i).addEventListener("input",drawNeed);
+  for(const i of["inc","sco"])$(i).addEventListener("input",drawTry);
+}
+fetch("results.json").then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{
+  R=r;B=R.k[R.settings.best_k];G=B.groups;
+  shell();
+  chart("raw",(e,w)=>scatter(e,w,{say:"Income and spending score of all shoppers, before grouping"}));
+  chart("map",(e,w)=>scatter(e,w,{k:st.k,sel:st.sel,say:`Income and spending score, colored by ${st.k} groups. The buttons below give each group's numbers.`}));
+  chart("edge",(e,w)=>scatter(e,w,{k:5,border:true,say:"The shoppers near a border between groups"}));
+  chart("tryMap",(e,w)=>scatter(e,w,{k:5,you:st.you,say:"The shopper you entered, among the five groups"}));
+  chart("strip",strip);
+  [["l1","inertia"],["l2","silhouette"],["l3","davies_bouldin"]].forEach(([i,f])=>chart(i,(e,w)=>line(e,w,f,`${f.replace("_","-")} for 2 to 10 groups: ${Object.values(R.k).map(x=>n2(x[f])).join(", ")}`)));
+  wire();drawGroups();drawPlan();drawNeed();drawTry();
+  $("mini").innerHTML=`<b>${G.length} groups</b><span>${n2(R.reliability.mean)} reliability</span>`;
+  route();addEventListener("hashchange",route);
+}).catch(e=>{console.error(e);$("sheets").innerHTML='<div class="pad"><h2>The results didn\'t load</h2><p>Refresh the page. If you opened the file from your computer, start a local server first: <b>python -m http.server</b>.</p></div>'});
+}
+</script>
+</body>
+</html>
