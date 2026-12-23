@@ -60,6 +60,7 @@ const RING=.8;
 const byWins=R.ranking.first_place.map((w,g)=>({g,w})).sort((a,b)=>b.w-a.w),share=w=>Math.round(w/R.ranking.mixes*100)+"%";
 const words={avgIncome:money(R.quality.averages.income),avgScore:Math.round(R.quality.averages.score),ringIncome:money(RING*R.scaler.sd[0]),ringScore:Math.round(RING*R.scaler.sd[1]),
   bestK:R.settings.best_k,resamples:R.settings.resamples,ari:R.reliability.mean.toFixed(2),wardMoved:R.second_opinion.hierarchical.moved,mixMoved:R.second_opinion.mixture.moved,
+  border:R.border.length,rows:N,sil2:best.silhouette.toFixed(2),sil3:R.three_traits[R.settings.best_k].silhouette.toFixed(2),
   topName:nick(byWins[0].g),topWins:share(byWins[0].w),nextName:nick(byWins[1].g),nextWins:share(byWins[1].w)};
 document.querySelectorAll("[data-v]").forEach(e=>e.textContent=words[e.dataset.v]);
 
@@ -141,6 +142,16 @@ sc["s-average"]={
 function ringText(){const n=X.filter(p=>Math.hypot(p[0]-ring.x,p[1]-ring.y)<=RING).length;$("inside").textContent=n;$("insideText").textContent=`of ${N} shoppers are inside the ring. ${N-n} are not.`}
 $("ringBack").onclick=()=>{ring.x=ring.y=0;ringText()};
 
+/* 100 coupons each way. Tesco's reported range is 15 to 20 used, the usual is 1 to 2. */
+sc["s-firms"]={
+  at(i,S){
+    const F=coupons(S),b=i>=100,n=i%100,used=b?n<15?1:n<20?.6:0:n<1?1:n<2?.6:0;
+    return{x:F.x(n%20),y:F.y(b,n/20|0),s:F.u*(used?.34:.22),c:used?1:WHITE,a:used||.3};
+  },
+  under(S){const F=coupons(S);[["Usual coupons: 1 or 2 used of every 100",0],["Tesco's coupons: 15 to 20 used of every 100",1]].forEach(([n,b])=>text(n,F.x(0)-F.u*.35,F.y(b,0)-F.u*.75,{c:"#fff",w:700,s:W<900?15:20}))}
+};
+function coupons(S){const u=Math.min(S.w/20,S.h/13),l=S.x+(S.w-u*20)/2+u/2,t=S.y+(S.h-u*12.6)/2+u*1.6;return{u,x:n=>l+n*u,y:(b,r)=>t+r*u+(b?u*7:0)}}
+
 /* K-Means, live. Colors are matched to the final groups so they stay the same through the deck. */
 const km={c:[],show:[],l:null,next:"assign",color:[],rounds:0,done:false,timer:0};
 function match(centers){
@@ -220,6 +231,29 @@ sc["s-meet"]={
   over(S){const c=groups[picked],q=cube(S,(c.income.mean-76)/61,(c.age.mean-44)/26,(c.score.mean-50)/50);text(nick(picked),q[0],q[1]-(W<900?34:54),{a:"center",c:"#fff",w:800,s:W<900?16:21})},
   enter(){turning=true;pick(picked)},
   drag(S,x,y,dx,dy){turning=false;yaw-=dx*.008;tilt=Math.max(.05,Math.min(1.2,tilt+dy*.006))}
+};
+
+/* Try a shopper. The visitor's own dot is drawn on top of the 200. */
+const you={x:75,y:65,sx:75,sy:65};
+function land(){
+  you.x=+$("youIncome").value;you.y=+$("youScore").value;const m=Model.closest(you.x,you.y,R),tie=m.closeness>R.settings.border;
+  $("youIncome").nextElementSibling.textContent="$"+you.x+"K";$("youScore").nextElementSibling.textContent=you.y;
+  $("youSay").style.setProperty("--c",PAL[m.group]);
+  $("youSay").innerHTML=`<h3>${nick(m.group)}</h3><div class="data">${groups[m.group].name}</div><p>${tie?`It's a close call. The ${nick(m.next)} are almost as near.`:m.closeness<.4?"A clear match, deep inside the group.":`A fair match. The next closest group is the ${nick(m.next)}.`}</p>`;
+}
+$("youIncome").oninput=$("youScore").oninput=land;
+sc["s-you"]={
+  at(i,S){return spot(plot(S),i,own[i],unit(),.6)},
+  under(S,dt){
+    const A=plot(S),m=Model.closest(you.x,you.y,R);axes(A);you.sx=toward(you.sx,you.x,dt,12);you.sy=toward(you.sy,you.y,dt,12);
+    [m.next,m.group].forEach((g,i)=>{const q=best.centers[g];ctx.setLineDash(i?[]:[5,7]);line(A.x(you.sx),A.y(you.sy),A.x(q[0]),A.y(q[1]),PAL[g],i?4:2);ctx.setLineDash([])});
+  },
+  over(S){
+    const A=plot(S);R.border.forEach(i=>{ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(A.x(P[i][1]),A.y(P[i][2]),unit()*1.9,0,TAU);ctx.stroke()});crosses(A,main,[0,1,2,3,4],.75);
+    const x=A.x(you.sx),y=A.y(you.sy);ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(x-25,y-15,50,30,15);ctx.fill();text("You",x,y+6,{a:"center",c:"#0b3547",w:800,s:17});
+  },
+  enter:land,
+  drag(S,x,y){const A=plot(S);$("youIncome").value=(x-A.l)/(A.r-A.l)*130+10;$("youScore").value=(A.b-y)/(A.b-A.t)*100;land()}
 };
 
 /* Shake: a resample and a fresh K-Means in the browser. */
@@ -398,10 +432,10 @@ addEventListener("keydown",e=>{
 let hot=-1,held=null;
 const inside=e=>e.clientX>=box.x&&e.clientX<=box.x+box.w&&e.clientY>=box.y&&e.clientY<=box.y+box.h&&!e.target.closest("button,a,input,.code,header,footer");
 function point(e){
-  let b=-1,far=e.pointerType==="touch"?22:15;if(inside(e)&&now-entered>1.2)seen.forEach((o,i)=>{const d=Math.hypot(o.x-e.clientX,o.y-e.clientY);if(o.a>.2&&d<far){far=d;b=i}});
+  let b=-1,far=e.pointerType==="touch"?22:15;if(inside(e)&&now-entered>1.2&&scene!==sc["s-firms"])seen.forEach((o,i)=>{const d=Math.hypot(o.x-e.clientX,o.y-e.clientY);if(o.a>.2&&d<far){far=d;b=i}});
   hot=b;const p=P[b];$("tip").classList.toggle("on",b>=0);if(b>=0)$("tip").textContent=`Age ${p[0]}, earns $${p[1]}K, spending score ${p[2]}`;
 }
-addEventListener("pointerdown",e=>{held=null;if(cur<0)return;const s=scene;held={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,on:inside(e),range:e.target.closest("input,.code")};if(held.on&&s.drag&&s===sc["s-average"])s.drag(box,e.clientX,e.clientY,0,0)});
+addEventListener("pointerdown",e=>{held=null;if(cur<0)return;const s=scene;held={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,on:inside(e),range:e.target.closest("input,.code")};if(held.on&&(s===sc["s-average"]||s===sc["s-you"]))s.drag(box,e.clientX,e.clientY,0,0)});
 addEventListener("pointermove",e=>{
   if(cur<0)return;
   if(held&&e.buttons&&held.on&&scene.drag){scene.drag(box,e.clientX,e.clientY,e.clientX-held.x,e.clientY-held.y);held.x=e.clientX;held.y=e.clientY;hot=-1;$("tip").classList.remove("on")}

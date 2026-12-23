@@ -42,6 +42,12 @@ const Model={
     const sum=o=>Object.values(o).reduce((t,n)=>t+pairs(n),0),r=sum(row),c=sum(col),expected=r*c/pairs(a.length);
     return(sum(cell)-expected)/((r+c)/2-expected);
   },
+  /* The closest group to one shopper, and how near the next one is. Closeness near 1 means it is almost a tie. */
+  closest(income,score,r){
+    const z=(x,i)=>(x-r.scaler.mean[i])/r.scaler.sd[i],best=r.k[r.settings.best_k];
+    const far=best.centers.map((c,g)=>({g,d:Math.hypot(z(income,0)-z(c[0],0),z(score,1)-z(c[1],1))})).sort((a,b)=>a.d-b.d);
+    return{group:far[0].g,next:far[1].g,closeness:far[0].d/far[1].d};
+  },
   /* Weighted average of the four scores for each group. */
   totals(card,weights){
     const keys=Object.keys(card),sum=keys.reduce((a,k)=>a+weights[k],0)||1;

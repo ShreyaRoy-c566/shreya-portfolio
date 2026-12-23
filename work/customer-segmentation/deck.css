@@ -90,6 +90,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 
 .end{margin-top:18px}
 .end li{list-style:none;padding:12px 0;border-top:1px solid var(--line);font-size:18px;line-height:1.45;color:var(--soft)}
+.end a{color:#fff;text-underline-offset:3px}
 .end li b{display:block;font-size:22px;letter-spacing:-.01em;color:#fff}
 
 footer{position:fixed;left:var(--side);right:var(--badge);bottom:18px;z-index:20;display:flex;gap:20px;align-items:center;transition:opacity .6s}
@@ -122,7 +123,7 @@ body.dull #start{display:flex}
 }
 @media (max-width:900px){
   :root{--side:18px}
-  .bar .topic{display:none}
+  .bar .topic{display:none}.bar{gap:8px;font-size:13px;white-space:nowrap}.bar strong{margin:0}
   header{padding-top:10px;padding-bottom:2px;background:var(--night)}
   .pick .btn{min-height:44px;padding:0 12px;font-size:15px;gap:7px}.pick{gap:6px}
   .steps{gap:3px}

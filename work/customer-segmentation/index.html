@@ -17,7 +17,7 @@
 <button id="start">Mall_Customers.csv &nbsp; (age, income in $K, spending score)</button>
 
 <header>
-  <div class="bar"><span><strong>Shreya Roy</strong><span class="topic">Customer segmentation in Python</span></span><span>Public teaching dataset, not a real mall's results</span></div>
+  <div class="bar"><span><strong>Shreya Roy</strong><span class="topic">Customer segmentation in Python</span></span><span>Public teaching dataset<span class="topic">, not a real mall's results</span></span></div>
   <nav class="steps" id="steps" aria-label="Slides"></nav>
 </header>
 
@@ -42,6 +42,18 @@
   <div class="stage" data-touch></div>
 </section>
 
+<section class="slide" id="s-firms" data-bg="#4a1230" data-light="#c22a5c" data-say="On this slide only, each dot is a coupon. The bright ones are the ones people used. These are the companies' results, reported in the news, and other changes may have helped too.">
+  <div>
+    <h2>Big stores stopped talking to the average.</h2>
+    <ul class="end">
+      <li><b>Tesco</b>Chose coupons by what was in people's baskets. About 15% to 20% were used, against the usual 1% to 2%. <a href="https://people.ischool.berkeley.edu/~hal/Courses/StratTech09/Lectures/Lock-in/Articles/club-cards.html" target="_blank" rel="noopener">The Wall Street Journal, 2006</a></li>
+      <li><b>Best Buy</b>Redesigned 110 stores around key customer groups. Those stores reported same-store sales growth above 9%, more than double the others. <a href="https://progressivegrocer.com/building-loyalty-one-high-profit-customer-segment-time" target="_blank" rel="noopener">Progressive Grocer</a></li>
+      <li><b>Starbucks</b>Moved to individual offers built from purchase and loyalty data. <a href="https://chainstoreage.com/starbucks-individualizes-loyalty-offers" target="_blank" rel="noopener">Chain Store Age, 2020</a></li>
+    </ul>
+  </div>
+  <div class="stage"></div>
+</section>
+
 <section class="slide" id="s-kmeans" data-bg="#3a0f4a" data-light="#b0208f" data-say="This is K-Means running live in your browser. The starting points are random, so try a few. A bad start can get stuck, which is why the Python version tries 50 and keeps the tightest.">
   <div>
     <h2>So I let the shoppers sort themselves.</h2>
@@ -62,12 +74,23 @@
   <div class="stage"></div>
 </section>
 
-<section class="slide" id="s-meet" data-bg="#1b1145" data-light="#6a2bd9" data-say="Age is the third direction here. Python never used it to build the groups, so it is a fresh clue about who these people are. Drag the cube to look around.">
+<section class="slide" id="s-meet" data-bg="#1b1145" data-light="#6a2bd9" data-say="Age is the third direction here. Python never used it to build the groups, so it is a fresh clue about who they are. Drag the cube to look around.">
   <div>
     <h2>Meet the five.</h2>
     <div class="row pick" id="pickMeet" role="group" aria-label="Groups"></div>
     <div class="who" id="who" aria-live="polite"></div>
-    <p class="small">The nicknames are mine. The numbers are averages from the data.</p>
+    <p class="small">The nicknames are mine. I left age out of the grouping because it blurs the groups: silhouette drops from <span data-v="sil2"></span> to <span data-v="sil3"></span>.</p>
+  </div>
+  <div class="stage" data-touch></div>
+</section>
+
+<section class="slide" id="s-you" data-bg="#0b3547" data-light="#0a8aa0" data-say="Move the sliders and see where you'd land. Nothing you enter is saved. The ringed shoppers sit so close to a border that their group is a guess.">
+  <div>
+    <h2>Where would you land?</h2>
+    <div style="margin-top:14px"><label class="sl"><span>Yearly income</span><input type="range" id="youIncome" min="15" max="137" value="75"><output></output></label>
+    <label class="sl"><span>Spending score</span><input type="range" id="youScore" min="1" max="99" value="65"><output></output></label></div>
+    <div class="who" id="youSay" aria-live="polite" style="min-height:120px"></div>
+    <p class="small"><span data-v="border"></span> of the <span data-v="rows"></span> shoppers are near a border. I'd leave them out of the first campaign.</p>
   </div>
   <div class="stage" data-touch></div>
 </section>
